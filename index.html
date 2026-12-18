@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaseReady — DECA &amp; FBLC Competition Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FAF9F5;
+      --surface: #FFFFFF;
+      --muted: #F4F2EC;
+      --border: #E5E2DA;
+      --ink: #111827;
+      --stone: #6B7280;
+      --yellow: #FCE98A;
+      --yellow-strong: #F5D547;
+      --emerald: #059669;
+      --rose: #DC2626;
+      --deca: #4F46E5;
+      --fblc: #0D9488;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6B7280;
+      display: block;
+    }
+    .font-hand { font-family: 'Caveat', cursive; }
+    .font-mono-ui { font-family: 'JetBrains Mono', monospace; }
+
+    .cr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(17,24,39,0.03), 0 6px 20px rgba(17,24,39,0.025);
+    }
+
+    .dot-bg {
+      background-image: radial-gradient(#D8D4C9 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .scroll-subtle::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-subtle::-webkit-scrollbar-track { background: transparent; }
+    .scroll-subtle::-webkit-scrollbar-thumb { background: #DCD7CC; border-radius: 999px; }
+    .scroll-subtle::-webkit-scrollbar-thumb:hover { background: #C2BCB0; }
+
+    /* Custom Square Checkbox matching Calendar screenshot */
+    .cr-check {
+      appearance: none; -webkit-appearance: none;
+      width: 16px; height: 16px; min-width: 16px;
+      border-radius: 4px; border: 1.5px solid #9CA3AF;
+      background: #FFFFFF; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .cr-check:hover { border-color: #111827; }
+    .cr-check:checked { background: var(--emerald); border-color: var(--emerald); }
+    .cr-check:checked::after {
+      content: ''; width: 4px; height: 8px;
+      border: solid #FFFFFF; border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+
+    /* Calendar Grid */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-dow {
+      font-family: 'Caveat', cursive; font-size: 21px; font-weight: 600;
+      color: #3F3F46; background: #F7F5F0; padding: 8px 12px;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+    .cal-dow:last-child { border-right: none; }
+    .cal-cell {
+      min-height: 118px; padding: 9px 8px;
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px; background: #FFFFFF;
+    }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.adj { background: #F4F2EC; color: #9CA3AF; }
+    .cal-cell.is-today { background: #FFFEFA; }
+
+    /* Decorative animations (strictly non-blocking) */
+    .pointer-events-none { pointer-events: none !important; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.32); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes flashGreen {
+      0%, 100% { background: #FFFFFF; border-color: var(--border); }
+      35% { background: #DCFCE7; border-color: #059669; }
+    }
+    @keyframes flashRed {
+      0%, 100% { background: #FFFFFF; border-color: var(--border); }
+      35% { background: #FEE2E2; border-color: #DC2626; }
+    }
+    .float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
+    .float-delay { animation: floatSlow 5.4s ease-in-out 0.9s infinite; }
+    .wave-bar { transform-origin: center; animation: waveBar 1.15s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.16s ease-out; }
+    .flash-ok { animation: flashGreen 0.25s ease; }
+    .flash-bad { animation: flashRed 0.25s ease; }
+
+    @media print {
+      header, #toastStack, #modalBackdrop, .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body class="bg-[#FAF9F5] text-[#111827]">
+
+  <!-- AUTHENTICATED HEADER -->
+  <header id="appHeader" class="hidden sticky top-0 z-40 h-16 bg-white/95 backdrop-blur border-b border-[#E5E2DA] px-4 lg:px-6 items-center justify-between gap-3">
+    <button type="button" data-action="nav" data-nav="home" class="flex items-center gap-2.5 text-left rounded-lg pr-2 focus:outline-none">
+      <div class="w-9 h-9 rounded-xl bg-[#111827] flex items-center justify-center shrink-0">
+        <svg class="pointer-events-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FCE98A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+          <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          <path d="M9 14l2 2 4-4"></path>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <div class="font-heading font-extrabold text-[17px] tracking-tight">CaseReady</div>
+        <div id="hdrOrgSubtitle" class="font-mono-ui text-[9px] tracking-[0.14em] uppercase text-zinc-500 hidden sm:block">DECA PREP</div>
+      </div>
+    </button>
+
+    <nav class="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+      <button type="button" data-action="nav" data-nav="home" class="nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition">Home</button>
+      <button type="button" data-action="nav" data-nav="practice" class="nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition">Practice</button>
+      <button type="button" data-action="nav" data-nav="exams" class="nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition">Exams</button>
+      <button type="button" data-action="nav" data-nav="cases" class="nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition">Cases</button>
+      <button type="button" data-action="nav" data-nav="study-plan" class="nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition">Study Plan</button>
+      <button type="button" data-action="nav" data-nav="analytics" class="nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition">Analytics</button>
+    </nav>
+
+    <div class="flex items-center gap-2 relative">
+      <button type="button" data-action="open-settings" class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#F4F2EC] border border-[#E5E2DA] hover:border-[#111827] transition">
+        <span id="hdrAvatar" class="w-6 h-6 rounded-full bg-[#111827] text-[#FCE98A] text-[11px] font-bold flex items-center justify-center">U</span>
+        <span id="hdrUserName" class="text-[12px] font-semibold max-w-[110px] truncate">Student</span>
+      </button>
+
+      <button type="button" id="menuBtn" data-action="toggle-menu" aria-label="Open menu" aria-expanded="false" class="w-10 h-10 rounded-xl border border-[#E5E2DA] bg-white hover:bg-[#F4F2EC] flex items-center justify-center transition">
+        <svg class="pointer-events-none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- TRIPLE-LINE DROPDOWN MENU -->
+      <div id="hamburgerMenu" class="hidden absolute right-0 top-12 w-72 bg-white border border-[#E5E2DA] rounded-2xl shadow-xl p-2 z-50 animate-pop">
+        <div class="px-2 pt-1 pb-1"><span class="eyebrow">DAILY HUB</span></div>
+        <button type="button" data-action="nav" data-nav="daily" class="w-full text-left flex items-start gap-3 p-3 rounded-xl bg-[#FCE98A]/60 border border-[#F5D547]/80 hover:bg-[#FCE98A] transition mb-1.5">
+          <div class="w-8 h-8 rounded-lg bg-[#111827] text-[#FCE98A] flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="pointer-events-none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 15l2 2 4-4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="font-heading font-extrabold text-[14px]">Daily</div>
+            <div class="text-[11.5px] text-amber-950 leading-snug">Checklist, PI flashcards &amp; warm-up</div>
+          </div>
+        </button>
+
+        <div class="h-px bg-[#E5E2DA] my-1.5"></div>
+        <div class="px-2 py-1 md:hidden"><span class="eyebrow">PAGES</span></div>
+        <button type="button" data-action="nav" data-nav="home" class="md:hidden w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Home</button>
+        <button type="button" data-action="nav" data-nav="practice" class="md:hidden w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Practice (Endless)</button>
+        <button type="button" data-action="nav" data-nav="exams" class="md:hidden w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Mock Exams</button>
+        <button type="button" data-action="nav" data-nav="cases" class="md:hidden w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Cases &amp; AI Judge</button>
+        <button type="button" data-action="nav" data-nav="study-plan" class="md:hidden w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Study Plan Calendar</button>
+        <button type="button" data-action="nav" data-nav="analytics" class="md:hidden w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Analytics</button>
+
+        <div class="px-2 py-1"><span class="eyebrow">ACCOUNT</span></div>
+        <button type="button" data-action="open-settings" class="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5] flex items-center justify-between">
+          <span>Settings / Account</span>
+          <span class="font-mono-ui text-[10px] px-1.5 py-0.5 rounded bg-[#F4F2EC]" id="menuOrgBadge">DECA</span>
+        </button>
+        <button type="button" data-action="quick-switch-org" class="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Switch Org (DECA ↔ FBLC)</button>
+        <button type="button" data-action="export-data" class="w-full text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5]">Export Progress JSON</button>
+
+        <div class="h-px bg-[#E5E2DA] my-1.5"></div>
+        <button type="button" data-action="sign-out" class="w-full text-left px-3 py-2 rounded-lg text-[12.5px] font-semibold text-red-700 hover:bg-red-50 transition">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION ROOT -->
+  <main id="appRoot"></main>
+
+  <!-- MODAL BACKDROP (hidden & non-blocking when closed) -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4" data-action="modal-backdrop">
+    <div id="modalCard" class="w-full max-w-lg bg-white border border-[#E5E2DA] rounded-2xl p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto scroll-subtle"></div>
+  </div>
+
+  <!-- TOAST STACK (non-blocking) -->
+  <div id="toastStack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN APPLICATION SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+      signInWithEmailAndPassword, signOut, updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* ===================================================================
+       1. CONSTANTS, FIREBASE (SAFE FALLBACK) & OFFICIAL EVENT CATALOG
+       =================================================================== */
+    const STORAGE_KEY = 'caseready_state_v1';
+    const USERS_KEY = 'caseready_users_v1';
+    const TODAY_ISO = '2026-12-17';
+    const GEMINI_API_KEY = '';
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'caseready-default';
+    let auth = null, db = null, fbAvailable = false;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        fbAvailable = true;
+      }
+    } catch (err) {
+      console.warn('Running in local persistence mode:', err?.message || err);
+    }
+
+    const CLUSTERS = {
+      DECA: [
+        'Marketing',
+        'Business Management & Administration',
+        'Finance',
+        'Hospitality & Tourism',
+        'Entrepreneurship',
+        'Personal Financial Literacy'
+      ],
+      FBLC: [
+        'Marketing',
+        'Business Management',
+        'Finance & Accounting',
+        'Entrepreneurship',
+        'Hospitality & Event Management',
+        'Information Technology & Digital'
+      ]
+    };
+
+    const EVENTS_CATALOG = {
+      DECA: [
+        { code:'PBM', name:'Principles of Business Management', type:'Principles', cluster:'Business Management & Administration', prepMin:10, presMin:10, piCount:4 },
+        { code:'PEN', name:'Principles of Entrepreneurship', type:'Principles', cluster:'Entrepreneurship', prepMin:10, presMin:10, piCount:4 },
+        { code:'PFN', name:'Principles of Finance', type:'Principles', cluster:'Finance', prepMin:10, presMin:10, piCount:4 },
+        { code:'PHT', name:'Principles of Hospitality and Tourism', type:'Principles', cluster:'Hospitality & Tourism', prepMin:10, presMin:10, piCount:4 },
+        { code:'PMK', name:'Principles of Marketing', type:'Principles', cluster:'Marketing', prepMin:10, presMin:10, piCount:4 },
+        { code:'ACT', name:'Accounting Applications Series', type:'Individual Series', cluster:'Finance', prepMin:10, presMin:10, piCount:5 },
+        { code:'AAM', name:'Apparel & Accessories Marketing Series', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'ASM', name:'Automotive Services Marketing Series', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'BFS', name:'Business Finance Series', type:'Individual Series', cluster:'Finance', prepMin:10, presMin:10, piCount:5 },
+        { code:'BSM', name:'Business Services Marketing Series', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'ENT', name:'Entrepreneurship Series', type:'Individual Series', cluster:'Entrepreneurship', prepMin:10, presMin:10, piCount:5 },
+        { code:'FMS', name:'Food Marketing Series', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'HLM', name:'Hotel & Lodging Management Series', type:'Individual Series', cluster:'Hospitality & Tourism', prepMin:10, presMin:10, piCount:5 },
+        { code:'HRM', name:'Human Resources Management Series', type:'Individual Series', cluster:'Business Management & Administration', prepMin:10, presMin:10, piCount:5 },
+        { code:'MCS', name:'Marketing Communications Series', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'QSRM', name:'Quick Serve Restaurant Management', type:'Individual Series', cluster:'Hospitality & Tourism', prepMin:10, presMin:10, piCount:5 },
+        { code:'RFSM', name:'Restaurant & Food Service Management', type:'Individual Series', cluster:'Hospitality & Tourism', prepMin:10, presMin:10, piCount:5 },
+        { code:'RMS', name:'Retail Merchandising Series', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'SEM', name:'Sports & Entertainment Marketing', type:'Individual Series', cluster:'Marketing', prepMin:10, presMin:10, piCount:5 },
+        { code:'BLTDM', name:'Business Law & Ethics TDM', type:'Team Decision Making', cluster:'Business Management & Administration', prepMin:30, presMin:15, piCount:5 },
+        { code:'BTDM', name:'Buying & Merchandising TDM', type:'Team Decision Making', cluster:'Marketing', prepMin:30, presMin:15, piCount:5 },
+        { code:'ETDM', name:'Entrepreneurship TDM', type:'Team Decision Making', cluster:'Entrepreneurship', prepMin:30, presMin:15, piCount:5 },
+        { code:'FTDM', name:'Financial Services TDM', type:'Team Decision Making', cluster:'Finance', prepMin:30, presMin:15, piCount:5 },
+        { code:'HTDM', name:'Hospitality Services TDM', type:'Team Decision Making', cluster:'Hospitality & Tourism', prepMin:30, presMin:15, piCount:5 },
+        { code:'MTDM', name:'Marketing Management TDM', type:'Team Decision Making', cluster:'Marketing', prepMin:30, presMin:15, piCount:5 },
+        { code:'STDM', name:'Sports & Entertainment Mktg TDM', type:'Team Decision Making', cluster:'Marketing', prepMin:30, presMin:15, piCount:5 },
+        { code:'TTDM', name:'Travel & Tourism TDM', type:'Team Decision Making', cluster:'Hospitality & Tourism', prepMin:30, presMin:15, piCount:5 },
+        { code:'PFL', name:'Personal Financial Literacy', type:'Individual', cluster:'Personal Financial Literacy', prepMin:10, presMin:10, piCount:5 },
+        { code:'PSE', name:'Professional Selling', type:'Selling & Consulting', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
+        { code:'HTPS', name:'Hospitality & Tourism Prof. Selling', type:'Selling & Consulting', cluster:'Hospitality & Tourism', prepMin:15, presMin:15, piCount:5 },
+        { code:'FCE', name:'Financial Consulting', type:'Selling & Consulting', cluster:'Finance', prepMin:15, presMin:15, piCount:5 },
+        { code:'BOR', name:'Business Services Operations Research', type:'Operations Research', cluster:'Business Management & Administration', prepMin:15, presMin:15, piCount:5 },
+        { code:'BMOR', name:'Buying & Merchandising Ops Research', type:'Operations Research', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
+        { code:'FOR', name:'Finance Operations Research', type:'Operations Research', cluster:'Finance', prepMin:15, presMin:15, piCount:5 },
+        { code:'HTOR', name:'Hospitality & Tourism Ops Research', type:'Operations Research', cluster:'Hospitality & Tourism', prepMin:15, presMin:15, piCount:5 },
+        { code:'SEOR', name:'Sports & Ent. Ops Research', type:'Operations Research', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
+        { code:'PMBS', name:'Business Solutions Project', type:'Project Management', cluster:'Business Management & Administration', prepMin:15, presMin:15, piCount:5 },
+        { code:'PMCD', name:'Career Development Project', type:'Project Management', cluster:'Business Management & Administration', prepMin:15, presMin:15, piCount:5 },
+        { code:'PMCA', name:'Community Awareness Project', type:'Project Management', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
+        { code:'PMCG', name:'Community Giving Project', type:'Project Management', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
+        { code:'PMFL', name:'Financial Literacy Project', type:'Project Management', cluster:'Personal Financial Literacy', prepMin:15, presMin:15, piCount:5 },
+        { code:'PMSP', name:'Sales Project', type:'Project Management', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
+        { code:'EIB', name:'Innovation Plan', type:'Entrepreneurship Pitch', cluster:'Entrepreneurship', prepMin:15, presMin:15, piCount:5 },
+        { code:'EIP', name:'Start-Up Business Plan', type:'Entrepreneurship Pitch', cluster:'Entrepreneurship', prepMin:15, presMin:15, piCount:5 },
+        { code:'IBP', name:'International Business Plan', type:'Entrepreneurship Pitch', cluster:'Entrepreneurship', prepMin:15, presMin:15, piCount:5 },
+        { code:'ESB', name:'Independent Business Plan', type:'Entrepreneurship Pitch', cluster:'Entrepreneurship', prepMin:15, presMin:15, piCount:5 },
+        { code:'EFB', name:'Franchise Business Plan', type:'Entrepreneurship Pitch', cluster:'Entrepreneurship', prepMin:15, presMin:15, piCount:5 },
+        { code:'IMCE', name:'Integrated Mktg Campaign — Event', type:'IMC', cluster:'Marketing', prepMin:15, presMin:10, piCount:5 },
+        { code:'IMCP', name:'Integrated Mktg Campaign — Product', type:'IMC', cluster:'Marketing', prepMin:15, presMin:10, piCount:5 },
+        { code:'IMCS', name:'Integrated Mktg Campaign — Service', type:'IMC', cluster:'Marketing', prepMin:15, presMin:10, piCount:5 }
+      ],
+      FBLC: [
+        { code:'F-BM', name:'Business Management', type:'Case Study', cluster:'Business Management', prepMin:20, presMin:7, piCount:6 },
+        { code:'F-ENT', name:'Entrepreneurship', type:'Case Study', cluster:'Entrepreneurship', prepMin:20, presMin:7, piCount:6 },
+        { code:'F-HEM', name:'Hospitality & Event Management', type:'Case Study', cluster:'Hospitality & Event Management', prepMin:20, presMin:7, piCount:6 },
+        { code:'F-IB', name:'International Business', type:'Case Study', cluster:'Business Management', prepMin:20, presMin:7, piCount:6 },
+        { code:'F-MKT', name:'Marketing', type:'Case Study', cluster:'Marketing', prepMin:20, presMin:7, piCount:6 },
+        { code:'F-SEM', name:'Sports & Entertainment Management', type:'Case Study', cluster:'Marketing', prepMin:20, presMin:7, piCount:6 },
+        { code:'F-BP', name:'Business Plan', type:'Presentation', cluster:'Entrepreneurship', prepMin:15, presMin:7, piCount:6 },
+        { code:'F-CP', name:'Coding & Programming', type:'Presentation', cluster:'Information Technology & Digital', prepMin:15, presMin:7, piCount:6 },
+        { code:'F-FSA', name:'Financial Statement Analysis', type:'Presentation', cluster:'Finance & Accounting', prepMin:15, presMin:7, piCount:6 },
+        { code:'F-PS', name:'Public Speaking', type:'Presentation', cluster:'Business Management', prepMin:10, presMin:5, piCount:5 },
+        { code:'F-ACC', name:'Accounting', type:'Objective + Case Drill', cluster:'Finance & Accounting', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-BL', name:'Business Law', type:'Objective + Case Drill', cluster:'Business Management', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-ECO', name:'Economics', type:'Objective + Case Drill', cluster:'Business Management', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-DSAI', name:'Data Science & AI', type:'Objective + Case Drill', cluster:'Information Technology & Digital', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-HA', name:'Healthcare Administration', type:'Objective + Case Drill', cluster:'Business Management', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-IBC', name:'Introduction to Business Concepts', type:'Objective + Case Drill', cluster:'Business Management', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-OL', name:'Organizational Leadership', type:'Objective + Case Drill', cluster:'Business Management', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-PF', name:'Personal Finance', type:'Objective + Case Drill', cluster:'Finance & Accounting', prepMin:15, presMin:7, piCount:5 },
+        { code:'F-SI', name:'Securities & Investments', type:'Objective + Case Drill', cluster:'Finance & Accounting', prepMin:15, presMin:7, piCount:5 }
+      ]
+    };
+
+    const INSTRUCTIONAL_AREAS = [
+      'Business Law', 'Channel Management', 'Communications', 'Customer Relations',
+      'Economics', 'Emotional Intelligence', 'Entrepreneurship', 'Financial Analysis',
+      'Human Resources Management', 'Information Management', 'Market Planning',
+      'Operations', 'Pricing', 'Product/Service Management', 'Promotion',
+      'Risk Management', 'Selling', 'Strategic Management'
+    ];
+
+    const PI_FLASHCARDS = [
+      { term:'Gross Profit Margin', area:'Financial Analysis', def:'(Revenue − COGS) ÷ Revenue × 100. Shows % of sales retained after direct production costs.' },
+      { term:'Price Skimming', area:'Pricing', def:'Launching a novel product at a high initial price to capture early-adopter margins before lowering price.' },
+      { term:'Exclusive Distribution', area:'Channel Management', def:'Limiting availability to one intermediary per territory to protect luxury brand equity.' },
+      { term:'Quick (Acid-Test) Ratio', area:'Financial Analysis', def:'(Current Assets − Inventory) ÷ Current Liabilities. Measures immediate short-term solvency.' },
+      { term:'Psychographic Segmentation', area:'Market Planning', def:'Grouping customers by lifestyle, attitudes, values, and personality traits.' },
+      { term:'Opportunity Cost', area:'Economics', def:'The value of the next best alternative sacrificed when making a business decision.' },
+      { term:'Net Promoter Score (NPS)', area:'Customer Relations', def:'% Promoters (9–10) minus % Detractors (0–6). Gauges customer loyalty and referral likelihood.' },
+      { term:'Triple Bottom Line', area:'Strategic Management', def:'Evaluating firm success across People, Planet, and Profit.' }
+    ];
+
+    /* ===================================================================
+       2. 1,500+ UNIQUE QUESTION BANK (125 UNIQUE QS PER CLUSTER)
+       =================================================================== */
+    const CONCEPT_SEEDS = [
+      { area:'Channel Management', pi:'CM:001', q:'Distributing exclusively through one luxury boutique per city exemplifies:', opts:['Exclusive distribution','Intensive distribution','Selective distribution','Reverse logistics'], a:0, exp:'Exclusive distribution restricts availability to one intermediary per territory to preserve brand prestige.' },
+      { area:'Channel Management', pi:'CM:003', q:'Selling direct-to-consumer online while supplying national retail chains most commonly creates:', opts:['Channel conflict','Zero logistics cost','Monopoly pricing','Inventory elimination'], a:0, exp:'DTC sales can undercut retail partners unless pricing and territory rules align.' },
+      { area:'Market Planning', pi:'MP:001', q:'Dividing consumers by lifestyle, attitudes, values, and personality is:', opts:['Psychographic segmentation','Demographic segmentation','Geographic segmentation','Firmographic segmentation'], a:0, exp:'Psychographics segment buyers by psychological traits rather than age or location.' },
+      { area:'Market Planning', pi:'MP:006', q:'In SWOT analysis, a new government grant subsidizing eco-packaging is an:', opts:['External Opportunity','Internal Strength','Internal Weakness','External Threat'], a:0, exp:'Favorable external trends and grants are opportunities.' },
+      { area:'Pricing', pi:'PI:001', q:'Launching an innovative product at a high initial price to capture early-adopter margins is:', opts:['Price skimming','Penetration pricing','Odd-even pricing','Loss-leader pricing'], a:0, exp:'Price skimming maximizes margin from innovators before broadening reach.' },
+      { area:'Pricing', pi:'PI:005', q:'When a small price increase triggers a large drop in quantity demanded, demand is:', opts:['Elastic','Inelastic','Perfectly fixed','Unit neutral'], a:0, exp:'Elastic demand means buyers are highly price-sensitive (|Ed| > 1).' },
+      { area:'Product/Service Management', pi:'PM:002', q:'During which Product Life Cycle stage do sales typically peak and price rivalry intensify?', opts:['Maturity','Introduction','Growth','Pre-launch'], a:0, exp:'Maturity brings market saturation, forcing differentiation and efficiency.' },
+      { area:'Promotion', pi:'PR:001', q:'Earned, unpaid media coverage gained through press releases and sponsorships is:', opts:['Public relations','Personal selling','Sales promotion','Direct mail'], a:0, exp:'PR builds third-party credibility via earned media.' },
+      { area:'Selling', pi:'SE:004', q:'The best first step when a B2B prospect raises a price objection is to:', opts:['Acknowledge and ask clarifying questions','Immediately slash price 40%','Dismiss the prospect','Criticize competitors'], a:0, exp:'Effective objection handling uncovers underlying value concerns first.' },
+      { area:'Customer Relations', pi:'CR:001', q:'Net Promoter Score (NPS) equals % Promoters (9–10) minus %:', opts:['Detractors (0–6)','Passives (7–8)','New leads','Churn rate'], a:0, exp:'NPS = % Promoters − % Detractors.' },
+      { area:'Communications', pi:'CO:002', q:'Active listening during a stakeholder meeting requires:', opts:['Paraphrasing key points and asking clarifying questions','Checking email notifications','Interrupting with a pitch','Ignoring body language'], a:0, exp:'Paraphrasing confirms shared understanding and builds trust.' },
+      { area:'Emotional Intelligence', pi:'EI:001', q:'Remaining calm and composed during a heated client objection demonstrates:', opts:['Self-regulation','Groupthink','Avoidance','Micromanagement'], a:0, exp:'Self-regulation manages impulses under stress.' },
+      { area:'Business Law', pi:'BL:001', q:'Which element is mandatory for a contract to be legally enforceable?', opts:['Mutual consideration exchanged','Gold notary seal','Minimum $1,000 value','Printed letterhead'], a:0, exp:'Valid contracts require offer, acceptance, consideration, capacity, and legality.' },
+      { area:'Business Law', pi:'BL:005', q:'Which IP protection covers a startup’s distinctive brand logo and slogan?', opts:['Trademark','Patent','Trade secret','Leasehold'], a:0, exp:'Trademarks identify and distinguish the source of goods or services.' },
+      { area:'Economics', pi:'EC:001', q:'The value of the next best alternative sacrificed when making a decision is:', opts:['Opportunity cost','Sunk cost','Fixed overhead','Marginal utility'], a:0, exp:'Opportunity cost measures true economic trade-offs.' },
+      { area:'Economics', pi:'EC:003', q:'A market dominated by a few large interdependent firms with high entry barriers is an:', opts:['Oligopoly','Perfect competition','Monopoly','Monopsony'], a:0, exp:'Oligopolies feature strategic rivalry among dominant firms.' },
+      { area:'Risk Management', pi:'RM:001', q:'Purchasing commercial property fire insurance represents:', opts:['Risk transfer','Risk avoidance','Risk retention','Risk ignorance'], a:0, exp:'Insurance shifts financial loss exposure to a third party.' },
+      { area:'Financial Analysis', pi:'FI:001', q:'Which financial statement reports assets, liabilities, and equity at a specific date?', opts:['Balance sheet','Income statement','Cash flow statement','Sales forecast'], a:0, exp:'Assets = Liabilities + Equity as of a snapshot date.' },
+      { area:'Financial Analysis', pi:'FI:004', q:'Which liquidity ratio excludes inventory to measure immediate solvency?', opts:['Quick (Acid-Test) ratio','Current ratio','Debt-to-equity','Gross margin'], a:0, exp:'Quick Ratio = (Current Assets − Inventory) ÷ Current Liabilities.' },
+      { area:'Financial Analysis', pi:'FI:008', q:'A project with a positive Net Present Value (NPV) at the firm’s cost of capital:', opts:['Creates value above the required return','Destroys shareholder value','Has zero cash inflows','Must be rejected'], a:0, exp:'Positive NPV means discounted inflows exceed the investment cost.' },
+      { area:'Operations', pi:'OP:001', q:'Just-in-Time (JIT) inventory systems primarily aim to:', opts:['Minimize holding costs by receiving stock as needed','Maximize warehouse footprint','Double safety buffers','Eliminate suppliers'], a:0, exp:'JIT lowers storage overhead via synchronized deliveries.' },
+      { area:'Human Resources Management', pi:'HR:001', q:'Structured behavioral interviews improve hiring accuracy because they:', opts:['Score all candidates on identical job-related competencies','Ask random trivia','Skip reference checks','Last under 3 minutes'], a:0, exp:'Standardization lowers bias and raises predictive validity.' },
+      { area:'Strategic Management', pi:'SM:001', q:'The Triple Bottom Line evaluates organizational success across:', opts:['People, Planet, and Profit','Speed, Size, and Secrecy','Debt, Cash, and Ads','Local, Global, and Tax'], a:0, exp:'Integrates social, environmental, and financial performance.' },
+      { area:'Information Management', pi:'NF:001', q:'Which control best defends cloud accounts against credential-stuffing attacks?', opts:['Multi-factor authentication (MFA)','Shared passwords','Sticky notes','Public Wi-Fi'], a:0, exp:'MFA adds a second verification factor beyond the password.' },
+      { area:'Entrepreneurship', pi:'EN:001', q:'The primary goal of a Minimum Viable Product (MVP) is to:', opts:['Validate customer demand quickly with minimal capital','Spend all funding first','Avoid user feedback','Delay launch 3 years'], a:0, exp:'MVPs test critical assumptions fast using real users.' }
+    ];
+
+    const CONTEXTS = [
+      'a Waterloo B2B SaaS startup','a Toronto boutique hotel','a regional craft coffee chain',
+      'an Ontario apparel e-commerce brand','a fintech campus accelerator','a national logistics carrier',
+      'a sustainable packaging supplier','a suburban fitness studio','a downtown coworking hub',
+      'a seasonal eco-tourism resort','a mid-sized accounting practice','a specialty pet-care retailer'
+    ];
+
+    function buildQuestionBank() {
+      const bank = [];
+      for (const org of ['DECA', 'FBLC']) {
+        for (const cluster of CLUSTERS[org]) {
+          const seen = new Set();
+          const list = [];
+          const tag = `${org}-${cluster.slice(0,4).replace(/\s/g,'')}`;
+
+          CONCEPT_SEEDS.forEach((c, i) => {
+            const prompt = `[${org} · ${cluster}] ${c.q}`;
+            if (!seen.has(prompt)) {
+              seen.add(prompt);
+              const sh = (i + cluster.length) % 4;
+              const rot = c.opts.map((_, k) => c.opts[(k + sh) % 4]);
+              list.push({ id:`${tag}-c-${i}`, org, cluster, instructionalArea:c.area, piCode:c.pi, prompt, options:rot, correctIndex:rot.indexOf(c.opts[c.a]), explanation:c.exp });
+            }
+          });
+
+          for (let q = 1; q <= 55; q++) {
+            const seed = q * 41 + cluster.length * 17 + (org === 'DECA' ? 7 : 23);
+            const t = q % 6;
+            let area, pi, prompt, ans, wrong, exp;
+            if (t === 0) {
+              area='Financial Analysis'; pi='FI:012';
+              const rev=(100+(seed%45)*5)*1000, cogsPct=38+(seed%28), cogs=Math.round(rev*cogsPct/100), gm=Math.round(((rev-cogs)/rev)*100);
+              prompt=`[${org} · ${cluster}] Net sales are $${rev.toLocaleString()} and COGS is $${cogs.toLocaleString()}. What is the gross margin?`;
+              ans=`${gm}%`; wrong=[`${gm+9}%`,`${Math.max(5,gm-10)}%`,`${cogsPct}%`];
+              exp=`Gross Margin = ($${rev.toLocaleString()} − $${cogs.toLocaleString()}) ÷ $${rev.toLocaleString()} = ${gm}%.`;
+            } else if (t === 1) {
+              area='Pricing'; pi='PI:008';
+              const fc=(5+(seed%10))*1000, p=32+(seed%18)*2, vc=10+(seed%9)*2, be=Math.ceil(fc/Math.max(5,p-vc));
+              prompt=`[${org} · ${cluster}] Price $${p}, variable cost $${vc}/unit, fixed costs $${fc.toLocaleString()}. Break-even point?`;
+              ans=`${be.toLocaleString()} units`; wrong=[`${(be+110).toLocaleString()} units`,`${Math.max(10,Math.round(be*0.6)).toLocaleString()} units`,`${Math.round(fc/p).toLocaleString()} units`];
+              exp=`Break-Even = Fixed Costs ÷ (Price − VC) = ${be.toLocaleString()} units.`;
+            } else if (t === 2) {
+              area='Financial Analysis'; pi='FI:014';
+              const ca=(160+(seed%25)*15)*1000, cl=(85+(seed%12)*10)*1000, r=(ca/cl).toFixed(2);
+              prompt=`[${org} · ${cluster}] Current assets are $${ca.toLocaleString()} and current liabilities are $${cl.toLocaleString()}. Current ratio?`;
+              ans=`${r}x`; wrong=[`${(cl/ca).toFixed(2)}x`,`${(ca/cl+0.7).toFixed(2)}x`,`${Math.max(0.2,ca/cl-0.55).toFixed(2)}x`];
+              exp=`Current Ratio = $${ca.toLocaleString()} ÷ $${cl.toLocaleString()} = ${r}x.`;
+            } else if (t === 3) {
+              area='Market Planning'; pi='MP:009';
+              const spend=(4+(seed%12))*1000, mult=2+(seed%5), rev=spend*mult, roi=Math.round(((rev-spend)/spend)*100);
+              prompt=`[${org} · ${cluster}] A $${spend.toLocaleString()} campaign earns $${rev.toLocaleString()} incremental profit. What is ROI?`;
+              ans=`${roi}%`; wrong=[`${roi+50}%`,`${Math.round(spend/rev*100)}%`,`${Math.max(10,roi-40)}%`];
+              exp=`ROI = (Gain − Cost) ÷ Cost = ${roi}%.`;
+            } else if (t === 4) {
+              area='Promotion'; pi='PR:009';
+              const cost=(10+(seed%16))*100, imps=(35+(seed%30))*1000, cpm=((cost/imps)*1000).toFixed(2);
+              prompt=`[${org} · ${cluster}] An ad buy costs $${cost.toLocaleString()} for ${imps.toLocaleString()} impressions. What is CPM?`;
+              ans=`$${cpm}`; wrong=[`$${((cost/imps)*100).toFixed(2)}`,`$${(Number(cpm)*2).toFixed(2)}`,`$${(Number(cpm)+6.5).toFixed(2)}`];
+              exp=`CPM = (Cost ÷ Impressions) × 1,000 = $${cpm}.`;
+            } else {
+              area='Financial Analysis'; pi='FI:018';
+              const rate=4+(seed%9), yrs=(72/rate).toFixed(1);
+              prompt=`[${org} · ${cluster}] By the Rule of 72, how many years for an investment at ${rate}% to double?`;
+              ans=`${yrs} years`; wrong=[`${(72/(rate+2)).toFixed(1)} years`,`${(rate*2).toFixed(1)} years`,`${(100/rate).toFixed(1)} years`];
+              exp=`Rule of 72: 72 ÷ ${rate}% = ${yrs} years.`;
+            }
+            if (!seen.has(prompt)) {
+              seen.add(prompt);
+              const opts = [ans, ...wrong];
+              const rot = opts.map((_, i) => opts[(i + q) % 4]);
+              list.push({ id:`${tag}-q-${q}`, org, cluster, instructionalArea:area, piCode:pi, prompt, options:rot, correctIndex:rot.indexOf(ans), explanation:exp });
+            }
+          }
+
+          let sc = 0;
+          while (list.length < 125 && sc < 180) {
+            const ctx = CONTEXTS[sc % CONTEXTS.length];
+            const c = CONCEPT_SEEDS[sc % CONCEPT_SEEDS.length];
+            const prompt = `Scenario (${org} · ${cluster}): Leading ${ctx}, ${c.q.charAt(0).toLowerCase()+c.q.slice(1)}`;
+            if (!seen.has(prompt)) {
+              seen.add(prompt);
+              const rot = c.opts.map((_, k) => c.opts[(k + sc + 1) % 4]);
+              list.push({ id:`${tag}-s-${sc}`, org, cluster, instructionalArea:c.area, piCode:c.pi, prompt, options:rot, correctIndex:rot.indexOf(c.opts[c.a]), explanation:c.exp });
+            }
+            sc++;
+          }
+          bank.push(...list);
+        }
+      }
+      return bank;
+    }
+
+    const ALL_QUESTIONS = buildQuestionBank();
+
+    /* ===================================================================
+       3. STATE, AUTH & PERSISTENCE (FIREBASE + BULLETPROOF LOCALSTORAGE)
+       =================================================================== */
+    function emptyData() {
+      return {
+        page: 'home',
+        studyPlan: null,
+        calYear: 2026,
+        calMonth: 11,
+        calView: 'month',
+        answered: {},
+        bookmarked: {},
+        masteredCards: {},
+        blitzBest: 0,
+        examHistory: [],
+        savedCases: [],
+        activity: [],
+        ttsEnabled: true
+      };
+    }
+
+    let currentUser = null;
+    let state = emptyData();
+    let syncTimer = null;
+
+    let ui = {
+      // Landing gate
+      authTab: 'signup',
+      authOrg: 'DECA',
+      authShowPass: false,
+      authError: '',
+      authBusy: false,
+      featureTab: 'judge',
+
+      // Wizard
+      wizStep: 1,
+      wizDate: '2027-02-14',
+      wizEventCode: '',
+      wizSearch: '',
+      wizCategory: 'ALL',
+      wizGoal: 'Top 10 / Finals',
+      wizIntensity: 'Balanced',
+      wizDays: [1, 2, 3, 4, 5],
+
+      // Practice
+      practiceCluster: null,
+      practiceArea: 'ALL',
+      practiceMode: 'endless',
+      showShortcuts: false,
+      endless: { queue:[], history:[], currentQ:null, selected:null, sessionAnswered:0, sessionCorrect:0, runStreak:0 },
+
+      // Exams
+      examLength: 25,
+      examTimed: true,
+      activeExam: null,
+      examReportFilter: 'all',
+
+      // Cases & Voice Judge
+      caseOrg: null,
+      selectedEventCode: '',
+      caseEventSearch: '',
+      caseDifficulty: 'Provincial/State',
+      caseTopic: '',
+      generatingCase: false,
+      activeCase: null,
+      casePhase: 'setup', // setup | prep | present | qa | grading | scorecard | history
+      caseTimer: { secs:600, running:false, id:null },
+      notesTab: 'situation',
+      caseNotes: { situation:'', pi:'', budget:'', close:'' },
+      judgeStatus: 'Ready',
+      isListening: false,
+      manualMode: false,
+      transcriptFinal: '',
+      transcriptInterim: '',
+      speechStartMs: 0,
+      piHits: {},
+      qaAnswers: ['', ''],
+      scorecard: null,
+
+      // Daily Hub
+      cardIdx: 0,
+      cardFlipped: false,
+      dailyAnswers: {},
+
+      // Analytics
+      analyticsRange: 'all' // 7d | 30d | all
+    };
+
+    let blitz = { status:'idle', timeLeft:30.0, timerId:null, queue:[], currentQ:null, correct:0, attempted:0, flash:null, isNewBest:false };
+    let recognition = null, audioCtx = null, analyser = null, micStream = null, waveRaf = null;
+
+    function loadLocalUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveLocalUsers(users) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) {}
+    }
+
+    function saveData() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: currentUser, state }));
+        const users = loadLocalUsers();
+        if (currentUser.email && users[currentUser.email.toLowerCase()]) {
+          users[currentUser.email.toLowerCase()].user = currentUser;
+          users[currentUser.email.toLowerCase()].state = state;
+          saveLocalUsers(users);
+        }
+      } catch (e) {}
+      if (fbAvailable && db && auth?.currentUser) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'caseready_data', 'state');
+            await setDoc(ref, { profile: currentUser, data: state, updatedAt: Date.now() }, { merge: true });
+          } catch (err) { console.warn('Cloud sync deferred:', err?.message || err); }
+        }, 400);
+      }
+    }
+
+    async function loadCloudData(uid) {
+      if (fbAvailable && db && auth?.currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'users', uid, 'caseready_data', 'state');
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.profile) currentUser = { ...currentUser, ...d.profile };
+            if (d.data) state = { ...emptyData(), ...d.data };
+            return true;
+          }
+        } catch (err) { console.warn('Cloud read deferred:', err?.message || err); }
+      }
+      return false;
+    }
+
+    function logActivity(label) {
+      state.activity.unshift({ label, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
+      state.activity = state.activity.slice(0, 14);
+    }
+
+    /* ===================================================================
+       4. UTILITIES: ESCAPE, TOAST, MODAL, TIMERS, MEDIA CLEANUP
+       =================================================================== */
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const orgColor = (org) => org === 'DECA' ? '#4F46E5' : '#0D9488';
+
+    function shiftIso(iso, delta) {
+      const [y,m,d] = iso.split('-').map(Number);
+      const dt = new Date(y, m-1, d); dt.setDate(dt.getDate() + delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    }
+
+    function isDayComplete(iso) {
+      const tasks = state.studyPlan?.schedule?.[iso];
+      return Array.isArray(tasks) && tasks.length > 0 && tasks.every(t => t.completed);
+    }
+
+    function getStreakStats() {
+      if (!state.studyPlan?.schedule) return { current:0, longest:0, todayDone:false, doneTotal:0, allTotal:0 };
+      const todayDone = isDayComplete(TODAY_ISO);
+      let current = 0, cursor = todayDone ? TODAY_ISO : shiftIso(TODAY_ISO, -1);
+      while (isDayComplete(cursor) && current < 365) { current++; cursor = shiftIso(cursor, -1); }
+      const keys = Object.keys(state.studyPlan.schedule).sort();
+      let longest = 0, run = 0, prev = null, doneTotal = 0, allTotal = 0;
+      for (const iso of keys) {
+        const ts = state.studyPlan.schedule[iso];
+        allTotal += ts.length;
+        doneTotal += ts.filter(t => t.completed).length;
+        if (isDayComplete(iso)) {
+          run = (prev && shiftIso(prev, 1) === iso) ? run + 1 : 1;
+          if (run > longest) longest = run;
+          prev = iso;
+        } else { run = 0; prev = null; }
+      }
+      return { current, longest, todayDone, doneTotal, allTotal };
+    }
+
+    function toast(msg, kind = 'dark') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      const bg = kind === 'ok' ? 'bg-emerald-700' : kind === 'err' ? 'bg-red-700' : 'bg-[#111827]';
+      el.className = `${bg} text-white text-[12.5px] font-semibold px-4 py-2.5 rounded-xl shadow-lg animate-pop`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .2s'; setTimeout(() => el.remove(), 220); }, 2700);
+    }
+
+    function openModal(html) {
+      const bd = document.getElementById('modalBackdrop');
+      const card = document.getElementById('modalCard');
+      if (!bd || !card) return;
+      card.innerHTML = html;
+      bd.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop')?.classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirm) {
+      window.__pendingConfirm = onConfirm;
+      openModal(`
+        <span class="eyebrow text-rose-600">CONFIRM ACTION</span>
+        <h2 class="font-heading font-extrabold text-[22px] mt-1 mb-2">${esc(title)}</h2>
+        <p class="text-[13.5px] text-zinc-600 mb-6">${esc(message)}</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-[#E5E2DA] text-[13px] font-semibold hover:bg-[#F4F2EC]">Cancel</button>
+          <button type="button" data-action="confirm-modal-ok" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[13px] font-bold">${esc(confirmLabel)}</button>
+        </div>
+      `);
+    }
+
+    function stopAllMedia() {
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
+      if (micStream) { try { micStream.getTracks().forEach(t => t.stop()); } catch (e) {} micStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      ui.isListening = false;
+    }
+
+    function stopSpeechAudio() {
+      try { window.speechSynthesis?.cancel(); } catch (e) {}
+    }
+
+    function closeHamburger() {
+      const m = document.getElementById('hamburgerMenu');
+      const btn = document.getElementById('menuBtn');
+      m?.classList.add('hidden');
+      btn?.setAttribute('aria-expanded', 'false');
+    }
+
+    function navigate(page) {
+      if (blitz.timerId && page !== 'home') { clearInterval(blitz.timerId); blitz.timerId = null; blitz.status = 'idle'; }
+      if (ui.caseTimer.id && page !== 'cases') { clearInterval(ui.caseTimer.id); ui.caseTimer.id = null; ui.caseTimer.running = false; }
+      if (page !== 'cases') { stopAllMedia(); stopSpeechAudio(); }
+      state.page = page;
+      closeHamburger();
+      saveData();
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function exportProgressJSON() {
+      try {
+        const blob = new Blob([JSON.stringify({ user: currentUser, state }, null, 2)], { type:'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `caseready-${currentUser?.preferredOrg || 'DECA'}-${TODAY_ISO}.json`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        toast('Progress exported as JSON!', 'ok');
+      } catch (e) { toast('Could not export JSON.', 'err'); }
+    }
+
+    /* ===================================================================
+       5. RENDER FUNCTIONS
+       =================================================================== */
+    function renderLandingGate() {
+      const featurePreviews = {
+        judge: {
+          eyebrow: '01 · AI CASE GENERATOR & ONLINE VOICE JUDGE',
+          title: 'Pitch Live to an Online Judge',
+          desc: 'Generate authentic 2026–2027 cases for every DECA & FBLC event. Present with live microphone listening, watch Performance Indicators light up green as you speak, answer 2 judge Q&As, and receive a 100-point rubric scorecard.',
+          pills: ['✓ PI Detected: Channel Strategy', '138 WPM', '2 Fillers', 'Score: 94/100']
+        },
+        endless: {
+          eyebrow: '02 · ENDLESS PRACTICE & MOCK EXAMS',
+          title: '1,500+ Unique MCQs, Zero Caps',
+          desc: 'Every single cluster across DECA and FBLC contains 125 unique, deduplicated scenario & quantitative questions. Drill endlessly with keyboard shortcuts (A–D, Enter) or take official 25, 50, or 100-question timed mock exams.',
+          pills: ['125 Qs / Cluster', 'Instant Rationales', 'Missed Filter', 'Bookmarking']
+        },
+        calendar: {
+          eyebrow: '03 · USER-DEPENDENT STUDY PLAN',
+          title: 'Personalized Competition Roadmap',
+          desc: 'Tell us when your competition is, your official event, and your goal. CaseReady builds a day-by-day monthly Calendar pairing Instructional Areas with AI cases and mock exams — synced live to your Day Streak.',
+          pills: ['3-Step Wizard', 'Month / Week Toggle', 'Custom Tasks', 'Live Streak']
+        },
+        analytics: {
+          eyebrow: '04 · SCOPED ORGANIZATION ANALYTICS',
+          title: '100% Dedicated to Your Org',
+          desc: 'Zero clutter from other organizations. Track accuracy, mock exam trends, AI judge scorecards, and instructional area mastery strictly for your chosen DECA or FBLC track.',
+          pills: ['DECA or FBLC Only', '7D / 30D / All', 'Weak Area Links', 'Export JSON']
+        }
+      };
+      const fp = featurePreviews[ui.featureTab] || featurePreviews.judge;
+
+      return `
+        <div class="min-h-screen bg-[#FAF9F5] dot-bg">
+          <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-[#111827] flex items-center justify-center shadow-md">
+                <svg class="pointer-events-none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FCE98A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+                  <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  <path d="M9 14l2 2 4-4"></path>
+                </svg>
+              </div>
+              <div class="leading-tight">
+                <div class="font-heading font-extrabold text-[20px]">CaseReady</div>
+                <div class="font-mono-ui text-[9.5px] tracking-[0.14em] uppercase text-zinc-500">DECA &amp; FBLC PREP</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="scroll-features" class="hidden sm:inline-flex px-4 py-2 rounded-full text-[13px] font-semibold text-zinc-700 hover:bg-white/80">Explore Features</button>
+              <button type="button" data-action="landing-auth-tab" data-tab="login" class="px-4 py-2 rounded-full border border-[#E5E2DA] bg-white text-[13px] font-semibold hover:bg-[#F4F2EC]">Sign In</button>
+              <button type="button" data-action="landing-auth-tab" data-tab="signup" class="px-4 py-2 rounded-full bg-[#111827] text-[#FCE98A] text-[13px] font-bold hover:bg-zinc-800">Get Started</button>
+            </div>
+          </div>
+
+          <section class="max-w-7xl mx-auto px-4 lg:px-8 pt-6 pb-14 grid lg:grid-cols-[1.15fr_430px] gap-10 items-start">
+            <div>
+              <span class="eyebrow mb-3 text-indigo-700">2026–2027 OFFICIAL COMPETITION STUDIO</span>
+              <h1 class="font-heading font-extrabold text-[40px] sm:text-[54px] leading-[1.04] tracking-tight">
+                Walk into the Judge's Room <span class="bg-[#FCE98A] px-2.5 rounded-xl inline-block -rotate-1">Already Winning.</span>
+              </h1>
+              <p class="text-[16px] text-zinc-600 leading-relaxed mt-5 max-w-xl">
+                Built for DECA &amp; FBLC finalists. Generate authentic AI cases for every official event, pitch live to an online voice judge, drill 1,500+ endless MCQs, and follow a personalized competition calendar.
+              </p>
+
+              <div class="flex flex-wrap gap-2 mt-6">
+                <button type="button" data-action="scroll-features" class="px-5 py-2.5 rounded-xl bg-[#111827] text-white text-[13.5px] font-bold hover:bg-zinc-800">Explore Features ↓</button>
+                <button type="button" data-action="landing-auth-tab" data-tab="signup" class="px-5 py-2.5 rounded-xl bg-[#FCE98A] border border-amber-300 text-[#111827] text-[13.5px] font-bold hover:bg-[#F5D547]">Create Free Account</button>
+              </div>
+
+              <div class="relative mt-9 grid sm:grid-cols-2 gap-4 max-w-xl pointer-events-none select-none">
+                <div class="cr-card p-4 float-slow">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="eyebrow text-emerald-700">ONLINE JUDGE</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-bold">Exemplary</span>
+                  </div>
+                  <div class="font-heading font-extrabold text-[28px]">94<span class="text-[15px] text-zinc-400 font-semibold"> / 100</span></div>
+                  <div class="flex items-center gap-1 h-7 mt-2">
+                    ${[0.4,0.8,0.6,1,0.5,0.9,0.7,0.45,0.85,0.6].map((h,i)=>`<div class="flex-1 rounded-full bg-indigo-500 wave-bar" style="height:${h*100}%;animation-delay:${i*0.09}s"></div>`).join('')}
+                  </div>
+                </div>
+                <div class="cr-card p-4 float-delay">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-6 h-6 rounded-full bg-[#111827] text-white text-[12px] font-bold flex items-center justify-center">17</span>
+                      <span class="font-hand text-[20px] font-bold">Today</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-[#FCE98A] text-[10.5px] font-bold">Month</span>
+                  </div>
+                  <div class="p-2 rounded-lg border border-[#E5E2DA] text-[11.5px] font-semibold flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-emerald-600 text-white text-[9px] flex items-center justify-center">✓</span>
+                    Channel Management
+                  </div>
+                  <div class="p-2 mt-1.5 rounded-lg border border-[#E5E2DA] text-[11.5px] font-semibold flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded border border-zinc-400"></span>
+                    AI Role-Play Case
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Auth Card -->
+            <div id="authCard" class="cr-card p-6 lg:p-7 lg:sticky lg:top-8 shadow-xl">
+              <div class="flex gap-1 bg-[#F4F2EC] p-1 rounded-xl border border-[#E5E2DA] mb-5">
+                <button type="button" data-action="set-auth-tab" data-tab="signup" class="flex-1 py-2 rounded-lg text-[13px] font-bold transition ${ui.authTab==='signup'?'bg-white shadow-sm text-[#111827]':'text-zinc-500'}">Sign Up</button>
+                <button type="button" data-action="set-auth-tab" data-tab="login" class="flex-1 py-2 rounded-lg text-[13px] font-bold transition ${ui.authTab==='login'?'bg-white shadow-sm text-[#111827]':'text-zinc-500'}">Log In</button>
+              </div>
+
+              ${ui.authError ? `<div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-[12.5px] font-medium">${esc(ui.authError)}</div>` : ''}
+
+              <form id="authForm" class="space-y-3.5" novalidate>
+                ${ui.authTab === 'signup' ? `
+                  <div>
+                    <label class="eyebrow mb-1" for="authName">FULL NAME</label>
+                    <input id="authName" name="name" type="text" placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
+                  </div>
+                ` : ''}
+
+                <div>
+                  <label class="eyebrow mb-1" for="authEmail">EMAIL</label>
+                  <input id="authEmail" name="email" type="email" placeholder="you@school.ca" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
+                </div>
+
+                <div>
+                  <label class="eyebrow mb-1" for="authPass">PASSWORD</label>
+                  <div class="relative">
+                    <input id="authPass" name="password" type="${ui.authShowPass?'text':'password'}" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
+                    <button type="button" data-action="toggle-pass" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-bold text-zinc-600 hover:text-[#111827]">${ui.authShowPass?'Hide':'Show'}</button>
+                  </div>
+                </div>
+
+                ${ui.authTab === 'signup' ? `
+                  <div>
+                    <span class="eyebrow mb-1.5">PREFERRED ORGANIZATION</span>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" data-action="set-auth-org" data-org="DECA" class="p-3 rounded-xl border-2 text-left transition ${ui.authOrg==='DECA'?'border-indigo-600 bg-indigo-50/70':'border-[#E5E2DA] bg-white'}">
+                        <div class="font-heading font-extrabold text-[15px] text-indigo-700">DECA</div>
+                        <div class="text-[11px] text-zinc-500">Series, TDM, PIs</div>
+                      </button>
+                      <button type="button" data-action="set-auth-org" data-org="FBLC" class="p-3 rounded-xl border-2 text-left transition ${ui.authOrg==='FBLC'?'border-teal-600 bg-teal-50/70':'border-[#E5E2DA] bg-white'}">
+                        <div class="font-heading font-extrabold text-[15px] text-teal-700">FBLC</div>
+                        <div class="text-[11px] text-zinc-500">19 CNLC Events</div>
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <button type="submit" ${ui.authBusy?'disabled':''} class="w-full py-3 rounded-xl bg-[#111827] hover:bg-zinc-800 text-[#FCE98A] font-bold text-[14px] transition shadow-md disabled:opacity-60">
+                  ${ui.authBusy ? 'Please wait…' : (ui.authTab === 'signup' ? 'Create Account' : 'Log In to CaseReady')}
+                </button>
+              </form>
+
+              <p class="text-[11.5px] text-zinc-500 text-center mt-4 leading-snug">
+                Your progress, calendar, streaks &amp; AI judge scorecards are automatically saved to your account.
+              </p>
+            </div>
+          </section>
+
+          <!-- Interactive Feature Preview Tabs -->
+          <section id="featuresSection" class="max-w-7xl mx-auto px-4 lg:px-8 pb-16">
+            <div class="text-center max-w-2xl mx-auto mb-7">
+              <span class="eyebrow mb-2">INSIDE CASEREADY</span>
+              <h2 class="font-heading font-extrabold text-[30px]">Preview the competition toolkit.</h2>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-6">
+              ${[['judge','AI Online Judge'],['endless','Endless Practice'],['calendar','Study Plan Calendar'],['analytics','Scoped Analytics']].map(([k,l]) => `
+                <button type="button" data-action="set-feature-tab" data-tab="${k}" class="px-4 py-2 rounded-full text-[13px] font-bold border transition ${ui.featureTab===k?'bg-[#FCE98A] border-amber-300 text-[#111827]':'bg-white border-[#E5E2DA] text-zinc-600 hover:bg-[#F4F2EC]'}">${l}</button>
+              `).join('')}
+            </div>
+
+            <div class="cr-card p-7 lg:p-9 max-w-4xl mx-auto">
+              <span class="eyebrow text-indigo-700 mb-2">${fp.eyebrow}</span>
+              <h3 class="font-heading font-extrabold text-[26px] mb-2">${fp.title}</h3>
+              <p class="text-[14.5px] text-zinc-600 leading-relaxed mb-5">${fp.desc}</p>
+              <div class="flex flex-wrap gap-2">
+                ${fp.pills.map(p => `<span class="px-3 py-1.5 rounded-full bg-[#FAF9F5] border border-[#E5E2DA] font-mono-ui text-[11.5px] font-semibold">${esc(p)}</span>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <footer class="max-w-7xl mx-auto px-4 lg:px-8 pb-12">
+            <div class="cr-card p-8 bg-[#111827] text-white flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="eyebrow text-[#FCE98A] mb-1">CASEREADY · 2026–2027</span>
+                <h2 class="font-heading font-extrabold text-[24px]">Ready to earn glass this season?</h2>
+              </div>
+              <button type="button" data-action="landing-auth-tab" data-tab="signup" class="px-6 py-3 rounded-xl bg-[#FCE98A] text-[#111827] font-bold text-[14px] hover:bg-[#F5D547]">Get Started Free ↑</button>
+            </div>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderBlitzInner() {
+      const org = currentUser.preferredOrg;
+      if (blitz.status === 'idle') {
+        return `
+          <span class="eyebrow">30-SECOND WARM-UP</span>
+          <h3 class="font-heading font-bold text-[17px] mt-0.5">Quick Blitz Timer</h3>
+          <div class="my-4 flex items-center justify-center">
+            <div class="relative w-24 h-24">
+              <svg class="w-24 h-24 -rotate-90 pointer-events-none" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="36" fill="none" stroke="#ECE9E2" stroke-width="6"></circle>
+                <circle cx="40" cy="40" r="36" fill="none" stroke="#111827" stroke-width="6" stroke-dasharray="226" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-heading font-extrabold text-[22px] leading-none">30</span>
+                <span class="font-mono-ui text-[9px] uppercase text-zinc-500">SEC</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-[12px] text-zinc-500 text-center mb-3">Rapid-fire ${org} MCQs. Personal best: <strong>${state.blitzBest}</strong></p>
+          <button type="button" data-action="blitz-start" class="w-full py-2.5 rounded-xl bg-[#FCE98A] hover:bg-[#F5D547] border border-amber-300 font-bold text-[13px] transition">Start 30s Blitz →</button>
+        `;
+      }
+      if (blitz.status === 'active') {
+        const q = blitz.currentQ;
+        const flashCls = blitz.flash==='ok'?'flash-ok':blitz.flash==='bad'?'flash-bad':'';
+        return `
+          <div class="flex items-center justify-between mb-3">
+            <div class="relative w-12 h-12">
+              <svg class="w-12 h-12 -rotate-90 pointer-events-none" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="36" fill="none" stroke="#ECE9E2" stroke-width="7"></circle>
+                <circle id="blitzRing" cx="40" cy="40" r="36" fill="none" stroke="#111827" stroke-width="7" stroke-dasharray="226" stroke-dashoffset="${226*(1-blitz.timeLeft/30)}"></circle>
+              </svg>
+              <span id="blitzClock" class="absolute inset-0 flex items-center justify-center font-heading font-extrabold text-[15px]">${blitz.timeLeft.toFixed(0)}</span>
+            </div>
+            <div class="text-right">
+              <div class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12px] font-bold">${blitz.correct} / ${blitz.attempted}</div>
+              <button type="button" data-action="blitz-stop" class="text-[11px] font-semibold text-zinc-500 hover:text-[#111827] mt-1">Stop</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl border border-[#E5E2DA] bg-white ${flashCls}">
+            <div class="eyebrow text-[10px] mb-1">${esc(q.instructionalArea)}</div>
+            <div class="text-[12.5px] font-semibold leading-snug mb-2.5">${esc(q.prompt)}</div>
+            <div class="flex flex-col gap-1.5">
+              ${q.options.map((opt, idx) => `<button type="button" data-action="blitz-answer" data-idx="${idx}" class="text-left px-2.5 py-2 rounded-lg border border-[#E5E2DA] bg-[#FAF9F5] hover:bg-[#FCE98A]/60 text-[11.5px] font-medium transition"><strong class="font-mono-ui mr-1">${String.fromCharCode(65+idx)}.</strong>${esc(opt)}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <span class="eyebrow">TIME'S UP</span>
+        <div class="font-heading font-extrabold text-[28px] mt-1">${blitz.correct} <span class="text-[14px] text-zinc-500 font-semibold">/ ${blitz.attempted}</span></div>
+        ${blitz.isNewBest ? `<span class="inline-block my-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">New Best!</span>` : ''}
+        <button type="button" data-action="blitz-start" class="w-full mt-3 py-2.5 rounded-xl bg-[#111827] text-white font-semibold text-[13px]">Play Again (30s)</button>
+      `;
+    }
+
+    function renderHome() {
+      const org = currentUser.preferredOrg;
+      const firstName = (currentUser.name || 'Student').split(' ')[0];
+      const streak = getStreakStats();
+      const todayTasks = state.studyPlan?.schedule?.[TODAY_ISO] || [];
+
+      return `
+        <div class="lg:h-[calc(100vh-64px)] lg:overflow-hidden grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)_310px] gap-4 p-4 lg:p-5">
+          <!-- LEFT SIDEBAR (NON-SCROLLING) -->
+          <aside class="lg:h-full lg:overflow-y-auto scroll-subtle flex flex-col gap-4 order-2 lg:order-1">
+            <div class="cr-card p-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#111827] text-[#FCE98A] font-heading font-extrabold flex items-center justify-center">${esc(firstName[0]?.toUpperCase() || 'U')}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-heading font-bold text-[15px] truncate">${esc(currentUser.name)}</div>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:${orgColor(org)}">${org}</span>
+                </div>
+              </div>
+              <div class="flex gap-1.5 mt-3">
+                <button type="button" data-action="open-settings" class="flex-1 py-1.5 rounded-lg border border-[#E5E2DA] text-[11.5px] font-semibold hover:bg-[#F4F2EC]">Settings</button>
+                <button type="button" data-action="sign-out" class="flex-1 py-1.5 rounded-lg border border-[#E5E2DA] text-[11.5px] font-semibold text-red-700 hover:bg-red-50">Sign Out</button>
+              </div>
+            </div>
+
+            <div class="cr-card p-4">
+              <span class="eyebrow">STUDY PLAN DAY STREAK</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="font-heading font-extrabold text-[34px] leading-none">${streak.current}</span>
+                <span class="text-[13px] font-semibold text-zinc-500">days</span>
+              </div>
+              <p class="text-[11.5px] text-zinc-500 mt-1.5 leading-snug">Longest: <strong>${streak.longest}d</strong> · Complete all daily Study Plan tasks to grow your streak.</p>
+            </div>
+
+            <div class="cr-card p-4">
+              <span class="eyebrow">COMPETITION COUNTDOWN</span>
+              ${state.studyPlan ? `
+                <div class="font-heading font-bold text-[14.5px] mt-1">${esc(state.studyPlan.eventName)}</div>
+                <div class="text-[12px] text-zinc-500 mt-0.5">Date: ${esc(state.studyPlan.compDate)}</div>
+                <div class="w-full h-2 rounded-full bg-[#ECE9E2] mt-3 overflow-hidden">
+                  <div class="h-full bg-emerald-600" style="width:${streak.allTotal?Math.round(streak.doneTotal/streak.allTotal*100):0}%"></div>
+                </div>
+                <div class="text-[11px] text-zinc-500 mt-1">${streak.doneTotal} / ${streak.allTotal} tasks completed</div>
+              ` : `
+                <p class="text-[12px] text-zinc-500 mt-1 mb-3">No competition roadmap created yet.</p>
+                <button type="button" data-action="open-wizard" class="w-full py-2 rounded-xl bg-[#111827] text-white text-[12px] font-semibold">Create Study Plan →</button>
+              `}
+            </div>
+
+            <div class="cr-card p-3 flex flex-col gap-1">
+              <span class="eyebrow px-2 pt-1">SHORTCUTS</span>
+              <button type="button" data-action="nav" data-nav="daily" class="text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5] flex justify-between"><span>Daily Hub</span><span>→</span></button>
+              <button type="button" data-action="nav" data-nav="study-plan" class="text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5] flex justify-between"><span>Study Plan Calendar</span><span>→</span></button>
+              <button type="button" data-action="nav" data-nav="analytics" class="text-left px-3 py-2 rounded-lg text-[13px] font-medium hover:bg-[#FAF9F5] flex justify-between"><span>${org} Analytics</span><span>→</span></button>
+            </div>
+          </aside>
+
+          <!-- CENTER COLUMN (SCROLLS INDEPENDENTLY) -->
+          <section class="lg:h-full lg:overflow-y-auto scroll-subtle flex flex-col gap-4 pb-8 lg:pr-1 order-1 lg:order-2">
+            <div>
+              <span class="eyebrow">THURSDAY · DECEMBER 17, 2026</span>
+              <h1 class="font-heading font-extrabold text-[29px]">Welcome back, ${esc(firstName)}.</h1>
+            </div>
+
+            <div class="cr-card p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <span class="eyebrow">FROM YOUR STUDY PLAN</span>
+                  <h2 class="font-heading font-bold text-[19px]">Today's Study Plan Task</h2>
+                </div>
+                <button type="button" data-action="nav" data-nav="study-plan" class="text-[12px] font-semibold text-zinc-600 border border-[#E5E2DA] px-3 py-1 rounded-full hover:bg-[#F4F2EC]">Calendar →</button>
+              </div>
+              ${!state.studyPlan ? `
+                <div class="p-4 rounded-xl bg-[#FAF9F5] border border-dashed border-[#E5E2DA] flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-[14px]">Build your personalized calendar</div>
+                    <p class="text-[12.5px] text-zinc-500">Answer 3 quick questions: competition date, event &amp; goal.</p>
+                  </div>
+                  <button type="button" data-action="open-wizard" class="px-4 py-2 rounded-xl bg-[#111827] text-[#FCE98A] text-[12.5px] font-bold">Create Study Plan →</button>
+                </div>
+              ` : !todayTasks.length ? `
+                <p class="text-[13px] text-zinc-500">Rest day scheduled today! Try the 30s Warm-Up Blitz or jump into Endless Practice.</p>
+              ` : todayTasks.map(t => `
+                <div class="p-4 rounded-xl border ${t.completed?'bg-emerald-50 border-emerald-200':'bg-[#FAF9F5] border-[#E5E2DA]'} flex flex-wrap items-center justify-between gap-3 mb-2">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" class="cr-check" data-action="toggle-task" data-iso="${TODAY_ISO}" data-id="${esc(t.id)}" ${t.completed?'checked':''} />
+                    <div>
+                      <div class="font-bold text-[14.5px] ${t.completed?'line-through text-emerald-800':''}">${esc(t.title)}</div>
+                      <div class="text-[12px] text-zinc-500">${esc(t.kind)} · ${esc(t.cluster)}</div>
+                    </div>
+                  </div>
+                  <button type="button" data-action="launch-task" data-kind="${esc(t.kind)}" data-cluster="${esc(t.cluster)}" data-area="${esc(t.area||'ALL')}" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-[12px] font-semibold">${t.kind==='AI Case Study'?'Open Case →':'Start Required Practice →'}</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <button type="button" data-action="nav" data-nav="cases" class="cr-card p-4 text-left hover:border-[#111827] transition">
+                <span class="eyebrow text-indigo-700">VOICE LISTENING</span>
+                <div class="font-heading font-bold text-[16px] mt-1">AI Case Judge</div>
+                <p class="text-[12px] text-zinc-500 mt-1">Generate a case for any official event &amp; pitch live.</p>
+              </button>
+              <button type="button" data-action="nav" data-nav="practice" class="cr-card p-4 text-left hover:border-[#111827] transition">
+                <span class="eyebrow">125+ QS / CLUSTER</span>
+                <div class="font-heading font-bold text-[16px] mt-1">Endless Practice</div>
+                <p class="text-[12px] text-zinc-500 mt-1">Drill nonstop with zero 10-question caps.</p>
+              </button>
+              <button type="button" data-action="nav" data-nav="exams" class="cr-card p-4 text-left hover:border-[#111827] transition">
+                <span class="eyebrow">TIMED SIMULATOR</span>
+                <div class="font-heading font-bold text-[16px] mt-1">Mock Exams</div>
+                <p class="text-[12px] text-zinc-500 mt-1">25, 50, or official 100-question cluster exams.</p>
+              </button>
+            </div>
+
+            <div class="cr-card p-5">
+              <span class="eyebrow">RECENT ACTIVITY</span>
+              <div class="divide-y divide-[#E5E2DA] mt-2">
+                ${state.activity.length ? state.activity.slice(0,6).map(a => `
+                  <div class="py-2 flex justify-between gap-2 text-[12.5px]">
+                    <span class="text-zinc-700">${esc(a.label)}</span>
+                    <span class="text-zinc-400 font-mono-ui text-[11px] shrink-0">${esc(a.time)}</span>
+                  </div>
+                `).join('') : `<p class="text-[12.5px] text-zinc-500 pt-2">Complete a warm-up, practice question, or case to see activity here.</p>`}
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT SIDEBAR (NON-SCROLLING 30S WARM-UP) -->
+          <aside class="lg:h-full lg:overflow-y-auto scroll-subtle order-3">
+            <div class="cr-card p-5" id="blitzCard">${renderBlitzInner()}</div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderDaily() {
+      const org = currentUser.preferredOrg;
+      const card = PI_FLASHCARDS[ui.cardIdx % PI_FLASHCARDS.length];
+      const todayTasks = state.studyPlan?.schedule?.[TODAY_ISO] || [];
+      const mastered = !!state.masteredCards[card.term];
+
+      return `
+        <div class="max-w-4xl mx-auto px-4 lg:px-6 py-7 flex flex-col gap-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span class="eyebrow">DAILY HUB · ${org}</span>
+              <h1 class="font-heading font-extrabold text-[29px]">Daily Command</h1>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="nav" data-nav="practice" class="px-3.5 py-2 rounded-xl border border-[#E5E2DA] bg-white text-[12.5px] font-semibold">Open Today's Practice</button>
+              <button type="button" data-action="nav" data-nav="cases" class="px-3.5 py-2 rounded-xl bg-[#111827] text-white text-[12.5px] font-semibold">Open Mini-Case</button>
+            </div>
+          </div>
+
+          <div class="cr-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div><span class="eyebrow">TODAY'S CHECKLIST</span><h2 class="font-heading font-bold text-[18px]">Study Plan Progress</h2></div>
+              ${todayTasks.length ? `<button type="button" data-action="mark-day-complete" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[12px] font-bold">Mark Day Complete ✓</button>` : ''}
+            </div>
+            ${todayTasks.length ? todayTasks.map(t => `
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] mb-2 cursor-pointer">
+                <input type="checkbox" class="cr-check" data-action="toggle-task" data-iso="${TODAY_ISO}" data-id="${esc(t.id)}" ${t.completed?'checked':''} />
+                <span class="font-semibold text-[13.5px] ${t.completed?'line-through text-emerald-800':''}">${esc(t.title)}</span>
+                <span class="ml-auto font-mono-ui text-[11px] text-zinc-500">${esc(t.kind)}</span>
+              </label>
+            `).join('') : `<p class="text-[13px] text-zinc-500">No tasks scheduled today. <button type="button" data-action="open-wizard" class="underline font-semibold text-[#111827]">Create a Study Plan</button> to track daily goals.</p>`}
+          </div>
+
+          <div class="cr-card p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="eyebrow">PI FLASHCARD (${ui.cardIdx+1} / ${PI_FLASHCARDS.length}) · ${esc(card.area)}</span>
+              ${mastered ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Mastered ✓</span>` : ''}
+            </div>
+            <button type="button" data-action="flip-card" class="w-full min-h-[130px] p-6 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] hover:bg-[#FCE98A]/30 text-center flex flex-col items-center justify-center transition">
+              <div class="font-heading font-extrabold text-[22px]">${ui.cardFlipped ? esc(card.def) : esc(card.term)}</div>
+              <span class="font-mono-ui text-[10.5px] text-zinc-500 mt-2">Click to flip</span>
+            </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4">
+              <div class="flex gap-2">
+                <button type="button" data-action="prev-card" class="px-3.5 py-2 rounded-lg border border-[#E5E2DA] text-[12.5px] font-semibold">← Previous</button>
+                <button type="button" data-action="next-card" class="px-3.5 py-2 rounded-lg border border-[#E5E2DA] text-[12.5px] font-semibold">Next →</button>
+              </div>
+              <button type="button" data-action="toggle-card-mastered" class="px-4 py-2 rounded-lg bg-[#111827] text-white text-[12.5px] font-semibold">${mastered?'Unmark Mastered':'Mark Mastered ✓'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlanWizard() {
+      const org = currentUser.preferredOrg;
+      if (!ui.wizEventCode || !EVENTS_CATALOG[org].some(e => e.code === ui.wizEventCode)) {
+        ui.wizEventCode = EVENTS_CATALOG[org][0].code;
+      }
+      const cats = ['ALL', ...new Set(EVENTS_CATALOG[org].map(e => e.type))];
+      const evs = EVENTS_CATALOG[org].filter(e =>
+        (ui.wizCategory === 'ALL' || e.type === ui.wizCategory) &&
+        (!ui.wizSearch || `${e.code} ${e.name}`.toLowerCase().includes(ui.wizSearch.toLowerCase()))
+      );
+      return `
+        <div class="max-w-3xl mx-auto px-4 py-10">
+          <div class="cr-card p-7 lg:p-9">
+            <div class="flex items-center justify-between mb-4">
+              <span class="eyebrow">STEP ${ui.wizStep} OF 3 · ${org} STUDY PLAN</span>
+              <div class="flex gap-1.5">
+                ${[1,2,3].map(s => `<div class="w-10 h-1.5 rounded-full ${ui.wizStep>=s?'bg-[#111827]':'bg-[#ECE9E2]'}"></div>`).join('')}
+              </div>
+            </div>
+
+            ${ui.wizStep === 1 ? `
+              <h1 class="font-heading font-extrabold text-[28px] mb-2">When is the competition?</h1>
+              <p class="text-[14px] text-zinc-500 mb-5">We'll pace your instructional areas, AI cases, and timed mock exams right up to competition day.</p>
+              <input type="date" id="wizDateInput" min="2026-12-18" value="${ui.wizDate}" class="w-full p-3.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[15px] font-semibold mb-4" />
+              <div class="flex flex-wrap gap-2 mb-6">
+                ${[['+2 Weeks','2026-12-31'],['+1 Month','2027-01-17'],['+2 Months','2027-02-17'],['+3 Months','2027-03-17']].map(([l,d])=>`<button type="button" data-action="wiz-preset-date" data-date="${d}" class="px-3.5 py-1.5 rounded-full border border-[#E5E2DA] bg-white hover:bg-[#FCE98A]/60 text-[12px] font-semibold">${l}</button>`).join('')}
+              </div>
+              <div class="flex justify-end"><button type="button" data-action="wiz-step" data-step="2" class="px-6 py-2.5 rounded-xl bg-[#111827] text-white font-semibold text-[13.5px]">Next: Choose Event →</button></div>
+            ` : ui.wizStep === 2 ? `
+              <h1 class="font-heading font-extrabold text-[28px] mb-2">What is your competitive event?</h1>
+              <p class="text-[14px] text-zinc-500 mb-3">All official 2026–2027 <strong>${org}</strong> competitive events.</p>
+              <div class="flex flex-wrap gap-2 mb-3">
+                <input type="text" id="wizSearchInput" placeholder="Search event code or name…" value="${esc(ui.wizSearch)}" class="flex-1 min-w-[180px] p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]" />
+                <select id="wizCatSelect" class="p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]">
+                  ${cats.map(c => `<option value="${esc(c)}" ${ui.wizCategory===c?'selected':''}>${esc(c)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="max-h-64 overflow-y-auto scroll-subtle border border-[#E5E2DA] rounded-xl divide-y divide-[#E5E2DA] mb-5">
+                ${evs.map(e => `
+                  <button type="button" data-action="wiz-pick-event" data-code="${e.code}" class="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[#FAF9F5] ${ui.wizEventCode===e.code?'bg-[#FCE98A]/60':''}">
+                    <div><strong class="font-mono-ui text-[12.5px] mr-2">${e.code}</strong><span class="text-[13.5px] font-semibold">${esc(e.name)}</span></div>
+                    <span class="text-[11px] text-zinc-500 shrink-0">${esc(e.type)}</span>
+                  </button>
+                `).join('') || `<div class="p-4 text-[13px] text-zinc-500">No events match your filter.</div>`}
+              </div>
+              <div class="flex justify-between">
+                <button type="button" data-action="wiz-step" data-step="1" class="px-4 py-2.5 rounded-xl border border-[#E5E2DA] font-semibold text-[13px]">← Back</button>
+                <button type="button" data-action="wiz-step" data-step="3" class="px-6 py-2.5 rounded-xl bg-[#111827] text-white font-semibold text-[13.5px]">Next: Set Goal →</button>
+              </div>
+            ` : `
+              <h1 class="font-heading font-extrabold text-[28px] mb-2">What is your goal?</h1>
+              <div class="grid sm:grid-cols-3 gap-2.5 my-4">
+                ${['Qualify for Regionals','Top 10 / Finals','ICDC / NLC Champion'].map(g => `
+                  <button type="button" data-action="wiz-pick-goal" data-goal="${esc(g)}" class="p-3.5 rounded-xl border text-left text-[13px] font-semibold ${ui.wizGoal===g?'border-[#111827] bg-[#FCE98A]/70':'border-[#E5E2DA] bg-white'}">${g}</button>
+                `).join('')}
+              </div>
+              <span class="eyebrow mb-2 mt-4">STUDY DAYS PER WEEK</span>
+              <div class="flex flex-wrap gap-1.5 mb-6">
+                ${[['Sun',0],['Mon',1],['Tue',2],['Wed',3],['Thu',4],['Fri',5],['Sat',6]].map(([lbl,dow]) => {
+                  const on = ui.wizDays.includes(dow);
+                  return `<button type="button" data-action="wiz-toggle-day" data-dow="${dow}" class="px-3.5 py-2 rounded-lg border text-[12.5px] font-bold ${on?'bg-[#111827] text-white border-[#111827]':'bg-white border-[#E5E2DA] text-zinc-600'}">${lbl}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex justify-between">
+                <button type="button" data-action="wiz-step" data-step="2" class="px-4 py-2.5 rounded-xl border border-[#E5E2DA] font-semibold text-[13px]">← Back</button>
+                <button type="button" data-action="wiz-build" class="px-6 py-2.5 rounded-xl bg-[#111827] text-[#FCE98A] font-bold text-[14px]">Build My Study Plan ✓</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudyPlan() {
+      if (!state.studyPlan) return renderPlanWizard();
+
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const label = `${months[state.calMonth]} ${state.calYear}`;
+      const y = state.calYear, m = state.calMonth;
+      const firstDow = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const prevDays = new Date(y, m, 0).getDate();
+      let cells = [];
+      for (let i = firstDow - 1; i >= 0; i--) cells.push({ d: prevDays - i, adj: true });
+      for (let d = 1; d <= daysInMonth; d++) cells.push({ d, adj: false, iso: `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}` });
+      while (cells.length % 7 !== 0) cells.push({ d: cells.length - (firstDow + daysInMonth) + 1, adj: true });
+
+      if (state.calView === 'week') {
+        const todayIdx = cells.findIndex(c => c.iso === TODAY_ISO);
+        const start = todayIdx >= 0 ? Math.floor(todayIdx / 7) * 7 : 0;
+        cells = cells.slice(start, start + 7);
+      }
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 py-7">
+          <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+            <div>
+              <span class="eyebrow">PERSONALIZED FOR ${esc(state.studyPlan.eventCode)} · GOAL: ${esc(state.studyPlan.goal)}</span>
+              <h1 class="font-heading font-extrabold text-[28px]">Study Plan</h1>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="open-add-task" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-[12.5px] font-semibold">+ Add Session</button>
+              <button type="button" data-action="open-wizard" class="px-4 py-2 rounded-xl border border-[#E5E2DA] bg-white text-[12.5px] font-semibold hover:bg-[#F4F2EC]">Edit / Rebuild Plan</button>
+            </div>
+          </div>
+
+          <div class="cr-card overflow-hidden">
+            <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-heading font-extrabold text-[24px]">Calendar</h2>
+                <p class="text-[13px] text-zinc-500">Check off each session as you finish it.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" data-action="cal-today" class="px-4 py-1.5 rounded-full border border-[#111827] text-[12.5px] font-semibold hover:bg-[#F4F2EC]">Today</button>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-action="cal-view" data-view="month" class="px-3.5 py-1.5 rounded-lg text-[12.5px] font-bold ${state.calView==='month'?'bg-[#FCE98A] text-[#111827]':'text-zinc-500 hover:bg-[#F4F2EC]'}">Month</button>
+                  <button type="button" data-action="cal-view" data-view="week" class="px-3.5 py-1.5 rounded-lg text-[12.5px] font-bold ${state.calView==='week'?'bg-[#FCE98A] text-[#111827]':'text-zinc-500 hover:bg-[#F4F2EC]'}">Week</button>
+                </div>
+                <button type="button" data-action="cal-prev" aria-label="Previous month" class="w-8 h-8 rounded-full border border-[#E5E2DA] flex items-center justify-center hover:bg-[#F4F2EC]">‹</button>
+                <strong class="text-[14px] min-w-[124px] text-center">${label}</strong>
+                <button type="button" data-action="cal-next" aria-label="Next month" class="w-8 h-8 rounded-full border border-[#E5E2DA] flex items-center justify-center hover:bg-[#F4F2EC]">›</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto scroll-subtle">
+              <div class="min-w-[820px]">
+                <div class="cal-grid">
+                  ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-dow">${d}</div>`).join('')}
+                </div>
+                <div class="cal-grid">
+                  ${cells.map(c => {
+                    if (c.adj) return `<div class="cal-cell adj"><span class="text-[13px] font-semibold">${c.d}</span></div>`;
+                    const isToday = c.iso === TODAY_ISO;
+                    const tasks = state.studyPlan.schedule[c.iso] || [];
+                    const done = tasks.filter(t => t.completed).length;
+                    return `
+                      <div class="cal-cell ${isToday?'is-today':''}">
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                          <div class="flex items-center gap-1.5">
+                            ${isToday ? `<span class="w-6 h-6 rounded-full bg-[#111827] text-white text-[12px] font-bold flex items-center justify-center">${c.d}</span><span class="font-hand text-[19px] font-bold -rotate-3 leading-none">Today</span>` : `<span class="text-[13px] font-bold">${c.d}</span>`}
+                          </div>
+                          ${tasks.length ? `<span class="font-mono-ui text-[10.5px] ${done===tasks.length?'text-emerald-700 font-bold':'text-zinc-400'}">${done}/${tasks.length}</span>` : ''}
+                        </div>
+                        ${tasks.map(t => `
+                          <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border ${t.completed?'bg-emerald-50 border-emerald-200':'bg-white border-[#E5E7EB] hover:border-zinc-400'}">
+                            <input type="checkbox" class="cr-check" data-action="toggle-task" data-iso="${c.iso}" data-id="${esc(t.id)}" ${t.completed?'checked':''} />
+                            <button type="button" data-action="open-task-modal" data-iso="${c.iso}" data-id="${esc(t.id)}" class="text-left text-[11px] font-medium truncate flex-1 ${t.completed?'line-through text-emerald-800':'text-[#111827]'}">${esc(t.title)}</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getPracticePool() {
+      const org = currentUser.preferredOrg;
+      let pool = ALL_QUESTIONS.filter(q => q.org === org && q.cluster === ui.practiceCluster);
+      if (ui.practiceArea !== 'ALL') pool = pool.filter(q => q.instructionalArea === ui.practiceArea);
+      if (ui.practiceMode === 'missed') pool = pool.filter(q => state.answered[q.id] && !state.answered[q.id].isCorrect);
+      if (ui.practiceMode === 'bookmarked') pool = pool.filter(q => state.bookmarked[q.id]);
+      return pool;
+    }
+
+    function renderPractice() {
+      const org = currentUser.preferredOrg;
+      if (!ui.practiceCluster) {
+        return `
+          <div class="max-w-7xl mx-auto px-4 lg:px-6 py-7">
+            <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+              <div>
+                <span class="eyebrow">ENDLESS ${org} QUESTION BANK · ZERO 10-QUESTION CAP</span>
+                <h1 class="font-heading font-extrabold text-[30px]">Practice Arena</h1>
+              </div>
+              <button type="button" data-action="reset-missed" class="px-3.5 py-2 rounded-xl border border-[#E5E2DA] bg-white text-[12px] font-semibold hover:bg-red-50 hover:text-red-700">Reset Missed</button>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${CLUSTERS[org].map(cl => {
+                const qs = ALL_QUESTIONS.filter(q => q.org === org && q.cluster === cl);
+                const seen = qs.filter(q => state.answered[q.id]).length;
+                return `
+                  <div class="cr-card p-5 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex justify-between mb-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold text-white" style="background:${orgColor(org)}">${org}</span>
+                        <span class="font-mono-ui text-[11px] bg-[#F4F2EC] px-2 py-0.5 rounded-full">${qs.length} Qs</span>
+                      </div>
+                      <h3 class="font-heading font-bold text-[17px]">${esc(cl)}</h3>
+                      <div class="text-[12px] text-zinc-500 mt-1">${seen} / ${qs.length} practiced</div>
+                    </div>
+                    <button type="button" data-action="start-endless" data-cluster="${esc(cl)}" data-area="ALL" class="w-full py-2.5 rounded-xl bg-[#111827] text-white text-[13px] font-semibold hover:bg-zinc-800">Start Endless Practice →</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const pool = getPracticePool();
+      if (!pool.length) {
+        return `
+          <div class="max-w-3xl mx-auto px-4 py-12 text-center">
+            <div class="cr-card p-8">
+              <span class="eyebrow mb-1">${esc(ui.practiceMode.toUpperCase())}</span>
+              <h2 class="font-heading font-extrabold text-[22px] mb-2">No questions in this filter yet</h2>
+              <p class="text-[13.5px] text-zinc-500 mb-5">Switch back to Endless Mode to continue drilling ${esc(ui.practiceCluster)}.</p>
+              <button type="button" data-action="practice-mode" data-mode="endless" class="px-5 py-2.5 rounded-xl bg-[#111827] text-white font-semibold text-[13px]">Back to Endless</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = ui.endless.currentQ || pool[0];
+      const sel = ui.endless.selected;
+      const bm = !!state.bookmarked[q.id];
+
+      return `
+        <div class="max-w-4xl mx-auto px-4 py-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="practice-back" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] bg-white text-[12.5px] font-semibold hover:bg-[#F4F2EC]">← All Clusters</button>
+              <select id="practiceAreaSelect" class="px-2.5 py-1.5 rounded-lg border border-[#E5E2DA] bg-white text-[12px] font-semibold">
+                <option value="ALL" ${ui.practiceArea==='ALL'?'selected':''}>All Instructional Areas</option>
+                ${INSTRUCTIONAL_AREAS.map(a => `<option value="${esc(a)}" ${ui.practiceArea===a?'selected':''}>${esc(a)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex gap-1 bg-white p-1 rounded-xl border border-[#E5E2DA]">
+              ${[['endless','Endless'],['missed','Missed'],['bookmarked','Bookmarked']].map(([m,l]) => `
+                <button type="button" data-action="practice-mode" data-mode="${m}" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold ${ui.practiceMode===m?'bg-[#FCE98A] text-[#111827]':'text-zinc-500'}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="cr-card p-6 lg:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="eyebrow">${esc(q.org)} · ${esc(q.instructionalArea)} · ${esc(q.piCode)}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-mono-ui text-[11px] bg-[#F4F2EC] px-2.5 py-1 rounded-full">Run: ${ui.endless.runStreak}🔥 · ${ui.endless.sessionCorrect}/${ui.endless.sessionAnswered}</span>
+                <button type="button" data-action="toggle-bookmark" data-qid="${esc(q.id)}" class="px-2.5 py-1 rounded-lg border text-[11.5px] font-bold ${bm?'bg-[#FCE98A] border-amber-300':'border-[#E5E2DA] bg-white'}">${bm?'★ Saved':'☆ Bookmark'}</button>
+              </div>
+            </div>
+            <h2 class="font-heading font-bold text-[19px] leading-relaxed mb-5">${esc(q.prompt)}</h2>
+            <div class="flex flex-col gap-2.5 mb-5">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-white border-[#E5E2DA] hover:bg-[#FAF9F5]';
+                if (sel !== null) {
+                  if (idx === q.correctIndex) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900';
+                  else if (idx === sel) cls = 'bg-red-50 border-red-400 text-red-900';
+                }
+                return `<button type="button" data-action="practice-answer" data-idx="${idx}" class="w-full text-left px-4 py-3 rounded-xl border text-[14px] font-medium transition ${cls}"><strong class="font-mono-ui mr-2">${String.fromCharCode(65+idx)}.</strong>${esc(opt)}</button>`;
+              }).join('')}
+            </div>
+
+            ${sel !== null ? `<div class="p-4 rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] text-[13.5px] mb-4"><strong>Rationale:</strong> ${esc(q.explanation)}</div>` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button type="button" data-action="practice-prev" class="px-3.5 py-2 rounded-lg border border-[#E5E2DA] text-[12.5px] font-semibold">← Prev</button>
+                <button type="button" data-action="practice-next" class="px-4 py-2 rounded-lg bg-[#111827] text-white text-[12.5px] font-semibold">${sel!==null?'Next Question →':'Skip →'}</button>
+              </div>
+              <button type="button" data-action="toggle-shortcuts" class="text-[11.5px] font-semibold text-zinc-500 hover:text-[#111827]">Keyboard Shortcuts</button>
+            </div>
+            ${ui.showShortcuts ? `<div class="mt-3 p-3 rounded-xl bg-[#F4F2EC] text-[11.5px] font-mono-ui text-zinc-700">Keys: A–D / 1–4 Answer · Enter / → Next · B Bookmark</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExams() {
+      const org = currentUser.preferredOrg;
+      if (ui.activeExam) {
+        const ex = ui.activeExam;
+        if (ex.submitted) {
+          const last = state.examHistory[0];
+          const rows = ex.qs.map((q, i) => ({ q, i, picked: ex.ans[i], ok: ex.ans[i] === q.correctIndex, flagged: !!ex.flagged[i] }))
+            .filter(r => ui.examReportFilter === 'missed' ? !r.ok : ui.examReportFilter === 'flagged' ? r.flagged : true);
+          return `
+            <div class="max-w-4xl mx-auto px-4 py-8 flex flex-col gap-4">
+              <div class="cr-card p-8 text-center">
+                <span class="eyebrow">SCORE REPORT</span>
+                <h1 class="font-heading font-extrabold text-[44px]">${last.pct}%</h1>
+                <p class="text-zinc-500 mb-5">${last.score}/${last.total} correct · ${last.tier}</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button type="button" data-action="start-exam" data-cluster="${esc(ex.cluster)}" data-count="${ex.qs.length}" class="px-4 py-2 rounded-xl border border-[#E5E2DA] bg-white font-semibold text-[13px]">Retake Exam</button>
+                  <button type="button" data-action="start-endless" data-cluster="${esc(ex.cluster)}" data-area="ALL" class="px-4 py-2 rounded-xl bg-[#FCE98A] border border-amber-300 font-bold text-[13px]">Practice Weak Areas</button>
+                  <button type="button" data-action="exam-exit" class="px-4 py-2 rounded-xl bg-[#111827] text-white font-semibold text-[13px]">Back to Exams</button>
+                </div>
+              </div>
+              <div class="cr-card p-5">
+                <div class="flex gap-1.5 mb-3">
+                  ${[['all','All'],['missed','Missed'],['flagged','Flagged']].map(([f,l]) => `<button type="button" data-action="exam-filter" data-filter="${f}" class="px-3 py-1 rounded-lg text-[12px] font-bold ${ui.examReportFilter===f?'bg-[#FCE98A]':'bg-[#F4F2EC]'}">${l}</button>`).join('')}
+                </div>
+                <div class="divide-y divide-[#E5E2DA]">
+                  ${rows.map(r => `<div class="py-3 text-[13px]"><strong class="${r.ok?'text-emerald-700':'text-red-700'}">Q${r.i+1} (${r.ok?'✓':'✕'})</strong> ${esc(r.q.prompt)}<div class="text-[12px] text-zinc-500 mt-1">Correct: <strong>${esc(r.q.options[r.q.correctIndex])}</strong></div></div>`).join('') || `<p class="text-[13px] text-zinc-500 py-3">No questions in this filter.</p>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const q = ex.qs[ex.idx];
+        return `
+          <div class="max-w-5xl mx-auto px-4 py-7">
+            <div class="cr-card p-4 mb-4 flex flex-wrap justify-between items-center gap-3">
+              <strong>${esc(ex.title)} · Q${ex.idx+1}/${ex.qs.length}</strong>
+              <div class="flex items-center gap-2">
+                ${ex.timed ? `
+                  <span id="exClock" class="font-mono-ui font-bold px-3 py-1 rounded-lg bg-[#F4F2EC]">${Math.floor(ex.left/60)}:${String(ex.left%60).padStart(2,'0')}</span>
+                  <button type="button" data-action="exam-pause" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] text-[12px] font-semibold">${ex.paused?'Resume':'Pause'}</button>
+                ` : `<span class="font-mono-ui text-[11px] px-2 py-1 rounded bg-[#F4F2EC]">Untimed</span>`}
+                <button type="button" data-action="exam-submit-confirm" class="px-4 py-1.5 rounded-lg bg-[#111827] text-white text-[12px] font-semibold">Submit Exam</button>
+              </div>
+            </div>
+            <div class="grid lg:grid-cols-[1fr_240px] gap-4">
+              <div class="cr-card p-6">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="eyebrow">${esc(q.instructionalArea)}</span>
+                  <button type="button" data-action="exam-flag" class="px-2.5 py-1 rounded-lg border text-[11.5px] font-bold ${ex.flagged[ex.idx]?'bg-[#FCE98A] border-amber-300':'border-[#E5E2DA]'}">${ex.flagged[ex.idx]?'⚑ Flagged':'⚐ Flag'}</button>
+                </div>
+                <h2 class="font-heading font-bold text-[18px] mb-4">${esc(q.prompt)}</h2>
+                <div class="flex flex-col gap-2 mb-5">${q.options.map((o,i)=>`<button type="button" data-action="exam-answer" data-idx="${i}" class="text-left px-4 py-3 rounded-xl border text-[13.5px] ${ex.ans[ex.idx]===i?'bg-[#FCE98A]/70 border-amber-400 font-semibold':'bg-white border-[#E5E2DA]'}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}</div>
+                <div class="flex justify-between">
+                  <button type="button" data-action="exam-prev" class="px-4 py-2 rounded-lg border border-[#E5E2DA] text-[13px] font-semibold">← Prev</button>
+                  <button type="button" data-action="exam-next" class="px-4 py-2 rounded-lg bg-[#111827] text-white text-[13px] font-semibold">Next →</button>
+                </div>
+              </div>
+              <div class="cr-card p-4">
+                <span class="eyebrow mb-2">PALETTE</span>
+                <div class="grid grid-cols-5 gap-1.5 max-h-64 overflow-y-auto scroll-subtle">
+                  ${ex.qs.map((_,i) => `<button type="button" data-action="exam-jump" data-idx="${i}" class="py-1.5 rounded-lg text-[11px] font-mono-ui font-bold border ${i===ex.idx?'bg-[#111827] text-white':ex.flagged[i]?'bg-[#FCE98A] border-amber-400':ex.ans[i]!==undefined?'bg-emerald-50 border-emerald-400 text-emerald-900':'bg-white border-[#E5E2DA]'}">${i+1}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 py-7">
+          <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <div><span class="eyebrow">TIMED ${org} SIMULATOR</span><h1 class="font-heading font-extrabold text-[30px]">Mock Exams</h1></div>
+            <div class="flex items-center gap-2">
+              <div class="flex gap-1 bg-white p-1 rounded-xl border border-[#E5E2DA]">
+                ${[25,50,100].map(n => `<button type="button" data-action="set-exam-len" data-len="${n}" class="px-3 py-1 rounded-lg text-[12px] font-bold ${ui.examLength===n?'bg-[#FCE98A]':'text-zinc-500'}">${n}Q</button>`).join('')}
+              </div>
+              <button type="button" data-action="toggle-exam-timed" class="px-3 py-1.5 rounded-xl border border-[#E5E2DA] bg-white text-[12px] font-semibold">${ui.examTimed?'⏱ Timed':'∞ Untimed'}</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${CLUSTERS[org].map(c => `
+              <div class="cr-card p-5">
+                <span class="eyebrow">${org}</span>
+                <h3 class="font-heading font-bold text-[16px] mt-1 mb-4">${esc(c)}</h3>
+                <button type="button" data-action="start-exam" data-cluster="${esc(c)}" data-count="${ui.examLength}" class="w-full py-2.5 rounded-xl bg-[#111827] text-white text-[13px] font-semibold hover:bg-zinc-800">Start ${ui.examLength}Q Mock Exam →</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCases() {
+      const org = ui.caseOrg || currentUser.preferredOrg;
+      if (!ui.selectedEventCode || !EVENTS_CATALOG[org].some(e => e.code === ui.selectedEventCode)) {
+        ui.selectedEventCode = EVENTS_CATALOG[org][0].code;
+      }
+
+      if (ui.casePhase === 'history') {
+        return `
+          <div class="max-w-4xl mx-auto px-4 py-7">
+            <div class="flex justify-between items-center mb-5">
+              <div><span class="eyebrow">EVALUATION ARCHIVE</span><h1 class="font-heading font-extrabold text-[28px]">Case History</h1></div>
+              <button type="button" data-action="case-phase" data-phase="setup" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-[13px] font-semibold">← Back to Studio</button>
+            </div>
+            <div class="cr-card p-5 divide-y divide-[#E5E2DA]">
+              ${state.savedCases.length ? state.savedCases.map(sc => `
+                <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div><strong>${esc(sc.eventCode)}</strong> — ${esc(sc.eventName)} <span class="font-mono-ui text-[11px] text-zinc-500">(${sc.org})</span></div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#FCE98A] font-mono-ui text-[12px] font-bold">${sc.totalScore}/100</span>
+                    <button type="button" data-action="delete-saved-case" data-id="${esc(sc.id)}" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-700 text-[11.5px] font-semibold hover:bg-red-50">Delete</button>
+                  </div>
+                </div>
+              `).join('') : `<p class="text-[13px] text-zinc-500 py-4">No evaluated cases yet. Generate and pitch a case to see your scorecards here.</p>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (ui.casePhase === 'setup' || !ui.activeCase) {
+        const filteredEvs = EVENTS_CATALOG[org].filter(e => !ui.caseEventSearch || `${e.code} ${e.name}`.toLowerCase().includes(ui.caseEventSearch.toLowerCase()));
+        return `
+          <div class="max-w-5xl mx-auto px-4 lg:px-6 py-8">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <span class="eyebrow">AI CASE GENERATOR + REAL-TIME VOICE JUDGE</span>
+                <h1 class="font-heading font-extrabold text-[30px]">CaseReady Studio</h1>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="case-phase" data-phase="history" class="px-3.5 py-1.5 rounded-xl border border-[#E5E2DA] bg-white text-[12.5px] font-semibold">History (${state.savedCases.length})</button>
+                <div class="flex gap-1 bg-white p-1 rounded-xl border border-[#E5E2DA]">
+                  ${['DECA','FBLC'].map(o => `<button type="button" data-action="case-org" data-org="${o}" class="px-3 py-1 rounded-lg text-[12px] font-bold ${org===o?'bg-[#FCE98A] text-[#111827]':'text-zinc-500'}">${o}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="cr-card p-6 lg:p-8">
+              <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <label class="block text-[12px] font-semibold">Search Event
+                  <input type="text" id="caseSearchInput" placeholder="Filter by code or name…" value="${esc(ui.caseEventSearch)}" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]" />
+                </label>
+                <label class="block text-[12px] font-semibold">Difficulty Level
+                  <select id="caseDiffSelect" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]">
+                    ${['District/Regional','Provincial/State','ICDC/CNLC Finals'].map(d => `<option value="${d}" ${ui.caseDifficulty===d?'selected':''}>${d}</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+              <label class="block text-[12px] font-semibold mb-4">Competitive Event (${filteredEvs.length} shown)
+                <select id="caseEventSelect" class="mt-1 w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]">
+                  ${filteredEvs.map(e => `<option value="${e.code}" ${ui.selectedEventCode===e.code?'selected':''}>${e.code} — ${esc(e.name)} (${e.type})</option>`).join('')}
+                </select>
+              </label>
+              <label class="block text-[12px] font-semibold mb-5">Optional Industry / Topic
+                <input type="text" id="caseTopicInput" placeholder="e.g., AI SaaS startup, eco-tourism resort…" value="${esc(ui.caseTopic)}" class="mt-1 w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]" />
+              </label>
+              <button type="button" data-action="generate-case" ${ui.generatingCase?'disabled':''} class="px-6 py-3 rounded-xl bg-[#111827] hover:bg-zinc-800 text-[#FCE98A] font-bold text-[14px] disabled:opacity-60">
+                ${ui.generatingCase ? 'Generating Official Case Packet…' : '✨ Generate Case'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const c = ui.activeCase;
+      const secs = ui.caseTimer.secs;
+
+      if (ui.casePhase === 'prep') {
+        return `
+          <div class="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+            <div class="cr-card p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div><span class="eyebrow">PHASE 1 · PREP TIME (${c.org} ${c.eventCode})</span><strong class="text-[16px]">${esc(c.title)}</strong></div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <span id="judgeTimer" class="font-mono-ui font-bold text-[17px] px-3 py-1 rounded-lg bg-[#FCE98A] border border-amber-300">${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</span>
+                <button type="button" data-action="case-timer-toggle" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] text-[12px] font-semibold">${ui.caseTimer.running?'Pause':'Start'}</button>
+                <button type="button" data-action="case-timer-reset" data-mins="${c.prepMin}" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] text-[12px] font-semibold">Reset</button>
+                <button type="button" data-action="print-case" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] text-[12px] font-semibold">Print</button>
+                <button type="button" data-action="case-to-present" class="px-4 py-1.5 rounded-lg bg-[#111827] text-[#FCE98A] text-[12.5px] font-bold">Present to Online Judge →</button>
+              </div>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-5">
+              <div class="cr-card p-6">
+                <span class="eyebrow mb-2">EVENT SITUATION</span>
+                <p class="text-[13.5px] leading-relaxed text-zinc-800 mb-5">${esc(c.situation)}</p>
+                <span class="eyebrow mb-2">PERFORMANCE INDICATORS (${c.performanceIndicators.length})</span>
+                <div class="space-y-1.5">
+                  ${c.performanceIndicators.map((p,i) => `<label class="flex items-start gap-2 text-[13px] text-zinc-700 cursor-pointer"><input type="checkbox" class="cr-check mt-0.5" data-action="toggle-pi-hit" data-idx="${i}" ${ui.piHits[i]?'checked':''} /><span>${esc(p)}</span></label>`).join('')}
+                </div>
+              </div>
+              <div class="cr-card p-6 flex flex-col">
+                <div class="flex gap-1 mb-3 bg-[#F4F2EC] p-1 rounded-xl">
+                  ${[['situation','Situation'],['pi','PI Strategy'],['budget','Budget/KPIs'],['close','Close']].map(([k,l]) => `<button type="button" data-action="notes-tab" data-tab="${k}" class="flex-1 py-1.5 rounded-lg text-[11.5px] font-bold ${ui.notesTab===k?'bg-white shadow-sm':'text-zinc-500'}">${l}</button>`).join('')}
+                </div>
+                <textarea id="caseNotesArea" rows="9" placeholder="Write your structured talking points…" class="w-full flex-1 p-3.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]">${esc(ui.caseNotes[ui.notesTab] || '')}</textarea>
+                <div class="flex justify-end gap-2 mt-3 no-print">
+                  <button type="button" data-action="clear-notes" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] text-[12px] font-semibold">Clear Notes</button>
+                  <button type="button" data-action="save-notes-draft" class="px-3 py-1.5 rounded-lg bg-[#111827] text-white text-[12px] font-semibold">Save Draft</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (ui.casePhase === 'present') {
+        return `
+          <div class="max-w-6xl mx-auto px-4 lg:px-6 py-6">
+            <div class="cr-card p-5 mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full ${ui.isListening?'bg-emerald-600 animate-pulse':'bg-[#111827]'} text-white flex items-center justify-center font-bold">🎙</div>
+                <div><span class="eyebrow">PHASE 2 · ONLINE JUDGE</span><strong class="text-[16px]">Status: ${ui.judgeStatus}</strong></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-mono-ui text-[12px]">
+                <span class="px-3 py-1 rounded-full bg-[#F4F2EC]">WPM: <strong id="liveWpm">0</strong></span>
+                <span class="px-3 py-1 rounded-full bg-[#F4F2EC]">Fillers: <strong id="liveFillers">0</strong></span>
+                <button type="button" data-action="toggle-mic" class="px-4 py-2 rounded-xl font-sans font-bold text-[12.5px] ${ui.isListening?'bg-red-600 text-white':'bg-emerald-600 text-white'}">${ui.isListening?'Stop Listening':'Start Listening (Mic)'}</button>
+                <button type="button" data-action="toggle-manual-mode" class="px-3 py-2 rounded-xl border border-[#E5E2DA] font-sans font-semibold text-[12px]">${ui.manualMode?'Hide Type Box':'Type Transcript'}</button>
+                <button type="button" data-action="case-to-qa" class="px-4 py-2 rounded-xl font-sans font-bold text-[12.5px] bg-[#111827] text-[#FCE98A]">Proceed to Judge Q&amp;A →</button>
+              </div>
+            </div>
+
+            <div class="grid lg:grid-cols-[1.2fr_0.8fr] gap-4">
+              <div class="cr-card p-5">
+                <span class="eyebrow mb-2">LIVE MICROPHONE WAVEFORM</span>
+                <canvas id="micWaveCanvas" width="520" height="72" class="w-full h-[72px] rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] mb-4"></canvas>
+                <span class="eyebrow mb-1">LIVE TRANSCRIPT</span>
+                <div id="liveTranscriptBox" class="min-h-[150px] p-4 rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] text-[13.5px] leading-relaxed text-zinc-800 mb-3">${esc((ui.transcriptFinal+' '+ui.transcriptInterim).trim() || 'Click "Start Listening (Mic)" or toggle "Type Transcript" below…')}</div>
+                <textarea id="manualTranscriptInput" rows="3" placeholder="Manual mode: type or paste your presentation transcript here…" class="w-full p-3 rounded-xl border border-[#E5E2DA] text-[12.5px] ${ui.manualMode?'':'hidden'}">${esc(ui.transcriptFinal)}</textarea>
+              </div>
+              <div class="cr-card p-5">
+                <span class="eyebrow mb-2">LIVE PI CHECKLIST (AUTO-LIGHTS GREEN)</span>
+                <div class="space-y-2">
+                  ${c.performanceIndicators.map((p,i) => `<div id="piChip-${i}" class="p-2.5 rounded-xl border text-[12px] font-medium ${ui.piHits[i]?'bg-emerald-50 border-emerald-400 text-emerald-900':'bg-[#FAF9F5] border-[#E5E2DA] text-zinc-700'}">${ui.piHits[i]?'✓ ':'○ '}${esc(p)}</div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (ui.casePhase === 'qa') {
+        return `
+          <div class="max-w-3xl mx-auto px-4 py-8">
+            <div class="cr-card p-7">
+              <span class="eyebrow mb-1">JUDGE FOLLOW-UP Q&amp;A</span>
+              <h2 class="font-heading font-extrabold text-[24px] mb-5">Answer 2 Final Judge Questions</h2>
+              ${c.followUpQuestions.map((q,i) => `
+                <div class="mb-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="font-semibold text-[14px]">Q${i+1}: “${esc(q)}”</div>
+                    <div class="flex gap-1.5">
+                      <button type="button" data-action="speak-text" data-text="${esc(q)}" class="px-2.5 py-1 rounded-lg border border-[#E5E2DA] text-[11px] font-semibold">🔊 Speak</button>
+                      <button type="button" data-action="stop-speech" class="px-2.5 py-1 rounded-lg border border-[#E5E2DA] text-[11px] font-semibold">Stop Audio</button>
+                    </div>
+                  </div>
+                  <textarea class="qa-input w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]" data-qa-idx="${i}" rows="3" placeholder="Type your concise response…">${esc(ui.qaAnswers[i] || '')}</textarea>
+                </div>
+              `).join('')}
+              <div class="flex justify-end gap-2 mt-5">
+                <button type="button" data-action="evaluate-case" class="px-6 py-3 rounded-xl bg-[#111827] text-[#FCE98A] font-bold text-[14px]">Evaluate Presentation →</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (ui.casePhase === 'grading') {
+        return `<div class="max-w-xl mx-auto px-4 py-20 text-center"><div class="cr-card p-10"><span class="eyebrow mb-2">EVALUATING PITCH</span><h2 class="font-heading font-extrabold text-[24px]">Judge is scoring your rubric…</h2></div></div>`;
+      }
+
+      const sc = ui.scorecard;
+      return `
+        <div class="max-w-4xl mx-auto px-4 py-7 flex flex-col gap-4">
+          <div class="cr-card p-7 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="eyebrow">100-POINT JUDGE EVALUATION FORM</span>
+              <h1 class="font-heading font-extrabold text-[44px] leading-none mt-1">${sc.totalScore}<span class="text-[20px] text-zinc-400"> / 100</span></h1>
+              <span class="inline-block mt-2 px-3 py-1 rounded-full bg-[#FCE98A] border border-amber-300 font-bold text-[12.5px]">${esc(sc.level)}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-action="speak-scorecard" class="px-4 py-2.5 rounded-xl border border-[#E5E2DA] bg-white font-semibold text-[13px]">🔊 Read Feedback Aloud</button>
+              <button type="button" data-action="stop-speech" class="px-3 py-2.5 rounded-xl border border-[#E5E2DA] bg-white font-semibold text-[13px]">Stop</button>
+              <button type="button" data-action="case-phase" data-phase="setup" class="px-4 py-2.5 rounded-xl bg-[#111827] text-white font-semibold text-[13px]">Generate Another Case</button>
+            </div>
+          </div>
+          <div class="cr-card p-6"><span class="eyebrow mb-1">JUDGE SUMMARY</span><p class="text-[14px] leading-relaxed">${esc(sc.summary)}</p></div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="cr-card p-5"><span class="eyebrow text-emerald-700 mb-2">TOP STRENGTHS</span><ul class="list-disc pl-5 text-[13px] space-y-1.5">${sc.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+            <div class="cr-card p-5"><span class="eyebrow text-rose-600 mb-2">PRIORITY FIXES</span><ul class="list-disc pl-5 text-[13px] space-y-1.5">${sc.fixes.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+          </div>
+          <div class="cr-card p-5 bg-[#FAF9F5]"><span class="eyebrow mb-1">FINALIST MODEL CLOSING SCRIPT</span><p class="text-[13.5px] italic text-zinc-800">“${esc(sc.closingScript)}”</p></div>
+        </div>
+      `;
+    }
+
+    function renderAnalytics() {
+      const org = currentUser.preferredOrg;
+      const streak = getStreakStats();
+      const cutoff = ui.analyticsRange === '7d' ? Date.now() - 7*86400000 : ui.analyticsRange === '30d' ? Date.now() - 30*86400000 : 0;
+      const orgAns = Object.values(state.answered).filter(v => v.org === org && (!cutoff || (v.ts||0) >= cutoff));
+      const acc = orgAns.length ? Math.round(orgAns.filter(v => v.isCorrect).length / orgAns.length * 100) : 0;
+      const orgExams = state.examHistory.filter(e => e.org === org && (!cutoff || (e.ts||0) >= cutoff));
+      const examAvg = orgExams.length ? Math.round(orgExams.reduce((s,e)=>s+e.pct,0)/orgExams.length) : 0;
+      const orgCases = state.savedCases.filter(c => c.org === org && (!cutoff || (c.ts||0) >= cutoff));
+      const caseAvg = orgCases.length ? Math.round(orgCases.reduce((s,c)=>s+c.totalScore,0)/orgCases.length) : 0;
+
+      const clusterStats = CLUSTERS[org].map(cl => {
+        const qs = ALL_QUESTIONS.filter(q => q.org === org && q.cluster === cl);
+        const done = qs.filter(q => state.answered[q.id]);
+        const cAcc = done.length ? Math.round(done.filter(q => state.answered[q.id].isCorrect).length / done.length * 100) : 0;
+        return { cl, total: qs.length, done: done.length, cAcc };
+      });
+      const weakest = clusterStats.slice().sort((a,b) => a.cAcc - b.cAcc)[0];
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 py-7 flex flex-col gap-5">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span class="eyebrow">${org}-ONLY ANALYTICS</span>
+              <h1 class="font-heading font-extrabold text-[30px]">${org} Performance</h1>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <div class="flex gap-1 bg-white p-1 rounded-xl border border-[#E5E2DA]">
+                ${[['7d','7D'],['30d','30D'],['all','All Time']].map(([k,l]) => `<button type="button" data-action="analytics-range" data-range="${k}" class="px-3 py-1 rounded-lg text-[12px] font-bold ${ui.analyticsRange===k?'bg-[#FCE98A]':'text-zinc-500'}">${l}</button>`).join('')}
+              </div>
+              <button type="button" data-action="export-data" class="px-3.5 py-2 rounded-xl border border-[#E5E2DA] bg-white text-[12px] font-semibold">Export JSON</button>
+              <button type="button" data-action="reset-progress-confirm" class="px-3.5 py-2 rounded-xl border border-red-200 bg-white text-red-700 text-[12px] font-semibold hover:bg-red-50">Reset Progress</button>
+            </div>
+          </div>
+
+          <div class="cr-card p-6 bg-[#FCE98A]/45 border-[#F5D547]/80 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="eyebrow text-amber-950">STUDY PLAN DAY STREAK</span>
+              <div class="font-heading font-extrabold text-[42px] leading-none mt-1 text-amber-950">${streak.current} <span class="text-[20px] font-bold">days</span></div>
+              <p class="text-[13px] text-amber-900 mt-1">Consecutive days with all scheduled Study Plan tasks completed.</p>
+            </div>
+            ${weakest ? `<button type="button" data-action="start-endless" data-cluster="${esc(weakest.cl)}" data-area="ALL" class="px-4 py-2.5 rounded-xl bg-[#111827] text-[#FCE98A] font-bold text-[13px]">Practice Weakest: ${esc(weakest.cl)} →</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="cr-card p-4"><span class="eyebrow">ANSWERED</span><div class="font-heading font-extrabold text-[26px] mt-1">${orgAns.length}</div></div>
+            <div class="cr-card p-4"><span class="eyebrow">ACCURACY</span><div class="font-heading font-extrabold text-[26px] mt-1">${acc}%</div></div>
+            <div class="cr-card p-4"><span class="eyebrow">EXAMS AVG</span><div class="font-heading font-extrabold text-[26px] mt-1">${orgExams.length?examAvg+'%':'—'}</div></div>
+            <div class="cr-card p-4"><span class="eyebrow">AI CASES AVG</span><div class="font-heading font-extrabold text-[26px] mt-1">${orgCases.length?caseAvg+'/100':'—'}</div></div>
+          </div>
+
+          <div class="cr-card p-5">
+            <span class="eyebrow">${org} CLUSTER MASTERY (125 QS EACH)</span>
+            <h2 class="font-heading font-bold text-[18px] mb-4">Cluster Breakdown</h2>
+            <div class="space-y-3.5">
+              ${clusterStats.map(s => `
+                <div>
+                  <div class="flex justify-between text-[13px] mb-1"><span>${esc(s.cl)}</span><span class="font-mono-ui font-semibold">${s.done}/${s.total} · ${s.cAcc}%</span></div>
+                  <div class="w-full h-2.5 rounded-full bg-[#ECE9E2] overflow-hidden"><div class="h-full" style="width:${s.cAcc}%;background:${orgColor(org)}"></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const hdr = document.getElementById('appHeader');
+      const root = document.getElementById('appRoot');
+      if (!hdr || !root) return;
+
+      if (!currentUser) {
+        hdr.classList.add('hidden'); hdr.classList.remove('flex');
+        root.innerHTML = renderLandingGate();
+        return;
+      }
+
+      hdr.classList.remove('hidden'); hdr.classList.add('flex');
+      document.getElementById('hdrUserName').textContent = currentUser.name || 'Student';
+      document.getElementById('hdrAvatar').textContent = (currentUser.name || 'U')[0].toUpperCase();
+      document.getElementById('hdrOrgSubtitle').textContent = `${currentUser.preferredOrg} PREP`;
+      document.getElementById('menuOrgBadge').textContent = currentUser.preferredOrg;
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const active = btn.dataset.nav === state.page;
+        btn.className = `nav-pill px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition ${active ? 'bg-[#FCE98A] text-[#111827] border border-amber-300/80' : 'text-zinc-600 hover:bg-[#F4F2EC]'}`;
+      });
+
+      if (state.page === 'home') root.innerHTML = renderHome();
+      else if (state.page === 'practice') root.innerHTML = renderPractice();
+      else if (state.page === 'exams') root.innerHTML = renderExams();
+      else if (state.page === 'cases') root.innerHTML = renderCases();
+      else if (state.page === 'study-plan') root.innerHTML = renderStudyPlan();
+      else if (state.page === 'daily') root.innerHTML = renderDaily();
+      else if (state.page === 'analytics') root.innerHTML = renderAnalytics();
+    }
+
+    /* ===================================================================
+       6. ACTIONS & ASYNC LOGIC (BLITZ, STUDY PLAN, GEMINI, VOICE, AUTH)
+       =================================================================== */
+    function startBlitz() {
+      if (blitz.timerId) clearInterval(blitz.timerId);
+      const pool = ALL_QUESTIONS.filter(q => q.org === currentUser.preferredOrg).slice().sort(() => Math.random() - 0.5);
+      blitz = { status:'active', timeLeft:30.0, timerId:null, queue:pool, currentQ:pool.pop(), correct:0, attempted:0, flash:null, isNewBest:false };
+      const card = document.getElementById('blitzCard');
+      if (card) card.innerHTML = renderBlitzInner();
+      blitz.timerId = setInterval(() => {
+        blitz.timeLeft = Math.max(0, +(blitz.timeLeft - 0.1).toFixed(1));
+        const clk = document.getElementById('blitzClock');
+        const ring = document.getElementById('blitzRing');
+        if (clk) clk.textContent = blitz.timeLeft.toFixed(0);
+        if (ring) ring.style.strokeDashoffset = String(226 * (1 - blitz.timeLeft / 30));
+        if (blitz.timeLeft <= 0) stopBlitz();
+      }, 100);
+    }
+
+    function answerBlitz(idx) {
+      if (blitz.status !== 'active' || blitz.flash || !blitz.currentQ) return;
+      const q = blitz.currentQ, ok = idx === q.correctIndex;
+      blitz.attempted++;
+      if (ok) { blitz.correct++; blitz.flash = 'ok'; } else blitz.flash = 'bad';
+      state.answered[q.id] = { isCorrect:ok, selected:idx, area:q.instructionalArea, org:q.org, cluster:q.cluster, ts:Date.now() };
+      saveData();
+      const card = document.getElementById('blitzCard');
+      if (card) card.innerHTML = renderBlitzInner();
+      setTimeout(() => {
+        if (blitz.status !== 'active') return;
+        blitz.flash = null;
+        if (!blitz.queue.length) blitz.queue = ALL_QUESTIONS.filter(x => x.org === currentUser.preferredOrg).sort(() => Math.random() - 0.5);
+        blitz.currentQ = blitz.queue.pop();
+        const c2 = document.getElementById('blitzCard');
+        if (c2) c2.innerHTML = renderBlitzInner();
+      }, 200);
+    }
+
+    function stopBlitz() {
+      if (blitz.timerId) { clearInterval(blitz.timerId); blitz.timerId = null; }
+      blitz.status = 'done';
+      if (blitz.correct > state.blitzBest) { state.blitzBest = blitz.correct; blitz.isNewBest = true; }
+      logActivity(`30s Blitz: ${blitz.correct}/${blitz.attempted}`);
+      saveData();
+      const card = document.getElementById('blitzCard');
+      if (card) card.innerHTML = renderBlitzInner();
+    }
+
+    function refillEndlessQueue() {
+      ui.endless.queue = getPracticePool().slice().sort(() => Math.random() - 0.5);
+    }
+
+    function startEndless(cluster, area = 'ALL') {
+      ui.practiceCluster = cluster || CLUSTERS[currentUser.preferredOrg][0];
+      ui.practiceArea = area;
+      ui.practiceMode = 'endless';
+      ui.endless = { queue:[], history:[], currentQ:null, selected:null, sessionAnswered:0, sessionCorrect:0, runStreak:0 };
+      refillEndlessQueue();
+      ui.endless.currentQ = ui.endless.queue.pop() || null;
+      navigate('practice');
+    }
+
+    function buildStudyPlan() {
+      const org = currentUser.preferredOrg;
+      const ev = EVENTS_CATALOG[org].find(e => e.code === ui.wizEventCode) || EVENTS_CATALOG[org][0];
+      const schedule = {};
+      const start = new Date(2026, 11, 17);
+      const end = new Date(ui.wizDate + 'T12:00:00');
+      const daysCount = Math.max(7, Math.min(180, Math.round((end - start) / 86400000)));
+      const activeDays = ui.wizDays.length ? ui.wizDays : [1,2,3,4,5];
+
+      for (let i = 0; i <= daysCount; i++) {
+        const dt = new Date(start); dt.setDate(start.getDate() + i);
+        const dow = dt.getDay();
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+        if (!activeDays.includes(dow) && i !== 0 && i !== daysCount) continue;
+        const area = INSTRUCTIONAL_AREAS[i % INSTRUCTIONAL_AREAS.length];
+        let kind = 'Endless Practice', title = area;
+        if (i === daysCount) { kind = 'Final Review'; title = `Comp Day: ${ev.code}`; }
+        else if (i > daysCount - 5) { kind = 'Mock Exam'; title = `Final 100Q Exam`; }
+        else if (i % 4 === 2) { kind = 'AI Case Study'; title = `${ev.code} Role-Play Case`; }
+        else if (i % 7 === 6) { kind = 'Mock Exam'; title = `Cluster Timed Exam`; }
+        schedule[iso] = [{ id:`sp-${iso}-0`, title, kind, area, cluster:ev.cluster, completed:false }];
+      }
+
+      state.studyPlan = { compDate: ui.wizDate, eventCode: ev.code, eventName: `${ev.code} — ${ev.name}`, cluster: ev.cluster, goal: ui.wizGoal, schedule };
+      state.calYear = 2026; state.calMonth = 11;
+      logActivity(`Built Study Plan for ${ev.code}`);
+      saveData(); render();
+      toast('Personalized Study Plan created!', 'ok');
+    }
+
+    async function callGeminiJSON(prompt) {
+      if (!GEMINI_API_KEY) return null;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }], generationConfig:{ responseMimeType:'application/json' } })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || 'null');
+      } catch (e) { return null; }
+    }
+
+    async function generateCase() {
+      const org = ui.caseOrg || currentUser.preferredOrg;
+      const ev = EVENTS_CATALOG[org].find(e => e.code === ui.selectedEventCode) || EVENTS_CATALOG[org][0];
+      ui.generatingCase = true; render();
+
+      let packet = await callGeminiJSON(`Generate an official 2026-2027 ${org} ${ev.type} case for ${ev.code} (${ev.name}), difficulty ${ui.caseDifficulty}${ui.caseTopic?', topic: '+ui.caseTopic:''}. JSON keys: title, situation, performanceIndicators (array of ${ev.piCount}), keywords (array of ${ev.piCount} arrays of lowercase words), followUpQuestions (array of 2).`);
+      if (!packet || !packet.situation) {
+        packet = {
+          title: `${ev.name} — Strategic Growth & Margin Turnaround`,
+          situation: `NorthStar Commerce, a rapidly expanding Ontario enterprise in the ${ev.cluster} sector (${ui.caseTopic || 'consumer growth'}), posted $2.8M in annual revenue (+24% YoY) while operating margin slipped 4.2 percentage points over two quarters. Customer acquisition cost climbed 31% and repeat frequency dipped from 3.4x to 2.6x. With a $45,000 Q1 budget, leadership asks you (${ev.code} · ${ui.caseDifficulty}) to diagnose the root cause, evaluate pricing & channel trade-offs, and present a measurable 90-day turnaround plan.`,
+          performanceIndicators: [
+            'Explain the nature of the business problem and stakeholder impact',
+            'Analyze financial & operational KPIs to support recommendations',
+            'Develop an actionable target-market and channel strategy',
+            'Evaluate risks, ethics, and contingency measures',
+            'Design a measurable 90-day ROI implementation timeline',
+            'Demonstrate executive communication and persuasive closing'
+          ].slice(0, ev.piCount),
+          keywords: [['problem','diagnose','margin','cause'],['kpi','roi','margin','revenue','percent'],['strategy','market','channel','target'],['risk','ethic','contingency','mitigate'],['90','timeline','phase','plan'],['thank','recommend','summary','question']],
+          followUpQuestions: [
+            'How would your recommendation change if the $45,000 budget were cut in half?',
+            'Which single KPI will prove success to executives after 30 days?'
+          ]
+        };
+      }
+
+      ui.activeCase = { ...packet, org, eventCode:ev.code, eventName:ev.name, cluster:ev.cluster, prepMin:ev.prepMin, presMin:ev.presMin };
+      ui.casePhase = 'prep';
+      ui.caseTimer = { secs: ev.prepMin * 60, running:false, id:null };
+      ui.transcriptFinal = ''; ui.transcriptInterim = ''; ui.piHits = {}; ui.qaAnswers = ['', '']; ui.scorecard = null;
+      ui.generatingCase = false;
+      render();
+    }
+
+    function drawWave() {
+      const canvas = document.getElementById('micWaveCanvas');
+      if (!canvas || !analyser) return;
+      const ctx = canvas.getContext('2d');
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(data);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width / data.length;
+      data.forEach((v, i) => {
+        const h = Math.max(4, (v / 255) * canvas.height);
+        ctx.fillStyle = ui.isListening ? '#059669' : '#9CA3AF';
+        ctx.fillRect(i * w, (canvas.height - h) / 2, w - 2, h);
+      });
+      waveRaf = requestAnimationFrame(drawWave);
+    }
+
+    function updateLiveMetrics() {
+      const full = (ui.transcriptFinal + ' ' + ui.transcriptInterim).trim();
+      const box = document.getElementById('liveTranscriptBox');
+      if (box) box.textContent = full || 'Click "Start Listening (Mic)" or toggle "Type Transcript"…';
+      const words = full.split(/\s+/).filter(Boolean);
+      const mins = Math.max(0.15, (Date.now() - (ui.speechStartMs || Date.now())) / 60000);
+      const wpmEl = document.getElementById('liveWpm');
+      if (wpmEl) wpmEl.textContent = Math.round(words.length / mins);
+      const fillers = (full.toLowerCase().match(/\b(um|uh|like|basically|you know)\b/g) || []).length;
+      const filEl = document.getElementById('liveFillers');
+      if (filEl) filEl.textContent = fillers;
+      (ui.activeCase?.keywords || []).forEach((kws, idx) => {
+        if (kws.some(k => full.toLowerCase().includes(k))) ui.piHits[idx] = true;
+        const chip = document.getElementById(`piChip-${idx}`);
+        if (chip && ui.piHits[idx]) chip.className = 'p-2.5 rounded-xl border text-[12px] font-medium bg-emerald-50 border-emerald-400 text-emerald-900';
+      });
+    }
+
+    async function toggleMic() {
+      if (ui.isListening) { stopAllMedia(); ui.judgeStatus = 'Ready'; render(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        ui.manualMode = true;
+        toast('Voice API unavailable here — switched to Type Transcript mode.', 'err');
+        render(); return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(micStream);
+        analyser = audioCtx.createAnalyser(); analyser.fftSize = 64;
+        src.connect(analyser); drawWave();
+      } catch (e) {
+        ui.manualMode = true;
+        toast('Mic permission blocked — use Type Transcript mode below.', 'err');
+        render(); return;
+      }
+      recognition = new SR();
+      recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-US';
+      recognition.onresult = (ev) => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) ui.transcriptFinal += ' ' + t; else interim += t;
+        }
+        ui.transcriptInterim = interim;
+        updateLiveMetrics();
+      };
+      recognition.onerror = () => { ui.isListening = false; ui.judgeStatus = 'Ready'; };
+      recognition.start();
+      ui.isListening = true; ui.judgeStatus = 'Listening Live';
+      if (!ui.speechStartMs) ui.speechStartMs = Date.now();
+      render();
+    }
+
+    async function evaluateCase() {
+      stopAllMedia();
+      if (ui.caseTimer.id) { clearInterval(ui.caseTimer.id); ui.caseTimer.id = null; }
+      ui.casePhase = 'grading'; ui.judgeStatus = 'Evaluating'; render();
+
+      const full = (ui.transcriptFinal + ' ' + ui.transcriptInterim).trim();
+      const words = full.split(/\s+/).filter(Boolean).length;
+      const hits = Object.keys(ui.piHits).length;
+      const fillers = (full.toLowerCase().match(/\b(um|uh|like|basically|you know)\b/g) || []).length;
+
+      let sc = await callGeminiJSON(`Grade ${ui.activeCase.org} ${ui.activeCase.eventCode}. Transcript: "${full}". Q&A: ${ui.qaAnswers.join(' | ')}. JSON: { totalScore, level, summary, strengths: [3], fixes: [3], closingScript }`);
+      if (!sc || typeof sc.totalScore !== 'number') {
+        const base = Math.min(96, Math.max(60, 64 + hits * 6 + (words > 60 ? 8 : 0) - Math.min(8, fillers)));
+        sc = {
+          totalScore: base,
+          level: base >= 85 ? 'Exemplary' : base >= 75 ? 'Meets Expectations' : 'Developing',
+          summary: `Well-structured ${ui.activeCase.eventCode} pitch. You addressed ${hits}/${ui.activeCase.performanceIndicators.length} Performance Indicators (${words} words, ${fillers} fillers).`,
+          strengths: ['Clear executive framing and structure', 'Direct tie-back to the core business dilemma', 'Logical 90-day implementation focus'],
+          fixes: ['Quantify expected ROI and payback window', 'Reduce filler words between transitions', 'Proactively mitigate budget risk in Q&A'],
+          closingScript: 'To recap, this phased 90-day strategy protects gross margin while accelerating retention — I welcome your questions.'
+        };
+      }
+      ui.scorecard = sc;
+      ui.casePhase = 'scorecard';
+      state.savedCases.unshift({ id:'cs-'+Date.now(), eventCode:ui.activeCase.eventCode, eventName:ui.activeCase.eventName, org:ui.activeCase.org, totalScore:sc.totalScore, level:sc.level, ts:Date.now() });
+      logActivity(`AI Judge: ${ui.activeCase.eventCode} (${sc.totalScore}/100)`);
+      saveData(); render();
+    }
+
+    function openSettingsModal() {
+      openModal(`
+        <span class="eyebrow">ACCOUNT SETTINGS</span>
+        <h2 class="font-heading font-extrabold text-[22px] mt-1 mb-4">Profile &amp; Organization</h2>
+        <label class="block text-[12px] font-semibold mb-3">Display Name
+          <input id="settingsNameInput" type="text" value="${esc(currentUser.name)}" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]" />
+        </label>
+        <div class="mb-4">
+          <div class="text-[12px] font-semibold mb-2">Preferred Organization (scopes Analytics)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-action="switch-org" data-org="DECA" class="p-3 rounded-xl border-2 font-bold ${currentUser.preferredOrg==='DECA'?'border-indigo-600 bg-indigo-50 text-indigo-800':'border-[#E5E2DA]'}">DECA</button>
+            <button type="button" data-action="switch-org" data-org="FBLC" class="p-3 rounded-xl border-2 font-bold ${currentUser.preferredOrg==='FBLC'?'border-teal-600 bg-teal-50 text-teal-800':'border-[#E5E2DA]'}">FBLC</button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-[13px] mb-5 cursor-pointer">
+          <input type="checkbox" class="cr-check" id="settingsTtsCheck" ${state.ttsEnabled?'checked':''} />
+          <span>Enable TTS Audio Readout</span>
+        </label>
+        <div class="flex justify-between gap-2">
+          <button type="button" data-action="export-data" class="px-3.5 py-2 rounded-xl border border-[#E5E2DA] text-[12.5px] font-semibold">Export JSON</button>
+          <div class="flex gap-2">
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-[#E5E2DA] text-[13px] font-semibold">Cancel</button>
+            <button type="button" data-action="save-settings" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-[13px] font-semibold">Save</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      ui.authError = '';
+      const email = (document.getElementById('authEmail')?.value || '').trim().toLowerCase();
+      const pass = document.getElementById('authPass')?.value || '';
+      const name = (document.getElementById('authName')?.value || '').trim() || (email.split('@')[0] || 'Student');
+
+      if (!email || !email.includes('@')) { ui.authError = 'Please enter a valid email address.'; render(); return; }
+      if (pass.length < 6) { ui.authError = 'Password must be at least 6 characters.'; render(); return; }
+
+      ui.authBusy = true; render();
+      try {
+        if (fbAvailable && auth) {
+          if (ui.authTab === 'signup') {
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            await updateProfile(cred.user, { displayName: name });
+            currentUser = { uid: cred.user.uid, name, email, preferredOrg: ui.authOrg };
+            state = emptyData();
+          } else {
+            const cred = await signInWithEmailAndPassword(auth, email, pass);
+            currentUser = { uid: cred.user.uid, name: cred.user.displayName || name, email, preferredOrg: 'DECA' };
+            await loadCloudData(cred.user.uid);
+          }
+        } else {
+          const users = loadLocalUsers();
+          if (ui.authTab === 'signup') {
+            currentUser = { uid: 'local-' + Date.now(), name, email, preferredOrg: ui.authOrg };
+            state = emptyData();
+            users[email] = { pass, user: currentUser, state };
+            saveLocalUsers(users);
+          } else {
+            if (!users[email]) throw new Error('No account found for that email. Please Sign Up first.');
+            if (users[email].pass !== pass) throw new Error('Incorrect password. Please try again.');
+            currentUser = users[email].user;
+            state = { ...emptyData(), ...users[email].state };
+          }
+        }
+        ui.caseOrg = currentUser.preferredOrg;
+        saveData();
+        toast(`Welcome to CaseReady, ${currentUser.name.split(' ')[0]}!`, 'ok');
+      } catch (err) {
+        ui.authError = (err?.message || 'Authentication failed.').replace('Firebase: ', '');
+      } finally {
+        ui.authBusy = false;
+        render();
+      }
+    }
+
+    async function handleSignOut() {
+      stopAllMedia(); stopSpeechAudio();
+      if (fbAvailable && auth) { try { await signOut(auth); } catch (e) {} }
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      currentUser = null;
+      state = emptyData();
+      closeHamburger(); closeModal(); render();
+      toast('Signed out of CaseReady.');
+    }
+
+    /* ===================================================================
+       7. UNIFIED DELEGATED EVENT LISTENERS (ZERO INLINE ONCLICK)
+       =================================================================== */
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      const menu = document.getElementById('hamburgerMenu');
+      const menuBtn = document.getElementById('menuBtn');
+
+      // Click outside hamburger menu closes it
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !menuBtn?.contains(e.target)) {
+        closeHamburger();
+      }
+      if (!target) return;
+
+      const act = target.dataset.action;
+
+      if (act === 'modal-backdrop') { if (e.target === target) closeModal(); return; }
+      if (act === 'close-modal') { closeModal(); return; }
+      if (act === 'confirm-modal-ok') { const fn = window.__pendingConfirm; window.__pendingConfirm = null; closeModal(); fn?.(); return; }
+
+      if (act === 'toggle-menu') {
+        e.stopPropagation();
+        menu?.classList.toggle('hidden');
+        menuBtn?.setAttribute('aria-expanded', String(!menu?.classList.contains('hidden')));
+        return;
+      }
+
+      // Navigation
+      if (act === 'nav') { navigate(target.dataset.nav); return; }
+
+      // Landing Gate
+      if (act === 'scroll-features') { document.getElementById('featuresSection')?.scrollIntoView({ behavior:'smooth' }); return; }
+      if (act === 'landing-auth-tab') { ui.authTab = target.dataset.tab; ui.authError = ''; render(); document.getElementById('authCard')?.scrollIntoView({ behavior:'smooth' }); return; }
+      if (act === 'set-auth-tab') { ui.authTab = target.dataset.tab; ui.authError = ''; render(); return; }
+      if (act === 'set-auth-org') { ui.authOrg = target.dataset.org; render(); return; }
+      if (act === 'toggle-pass') { ui.authShowPass = !ui.authShowPass; render(); return; }
+      if (act === 'set-feature-tab') { ui.featureTab = target.dataset.tab; render(); return; }
+
+      // Account / Settings
+      if (act === 'open-settings') { closeHamburger(); openSettingsModal(); return; }
+      if (act === 'switch-org') {
+        currentUser.preferredOrg = target.dataset.org;
+        ui.caseOrg = target.dataset.org;
+        ui.practiceCluster = null;
+        saveData(); closeModal(); render();
+        toast(`Switched to ${target.dataset.org}.`, 'ok'); return;
+      }
+      if (act === 'quick-switch-org') {
+        const next = currentUser.preferredOrg === 'DECA' ? 'FBLC' : 'DECA';
+        currentUser.preferredOrg = next; ui.caseOrg = next; ui.practiceCluster = null;
+        closeHamburger(); saveData(); render();
+        toast(`Switched organization to ${next}.`, 'ok'); return;
+      }
+      if (act === 'save-settings') {
+        const n = document.getElementById('settingsNameInput')?.value.trim();
+        if (n) currentUser.name = n;
+        state.ttsEnabled = !!document.getElementById('settingsTtsCheck')?.checked;
+        saveData(); closeModal(); render(); toast('Settings saved!', 'ok'); return;
+      }
+      if (act === 'export-data') { closeHamburger(); exportProgressJSON(); return; }
+      if (act === 'sign-out') { handleSignOut(); return; }
+
+      // Blitz
+      if (act === 'blitz-start') { startBlitz(); return; }
+      if (act === 'blitz-stop') { stopBlitz(); return; }
+      if (act === 'blitz-answer') { answerBlitz(Number(target.dataset.idx)); return; }
+
+      // Study Plan & Calendar
+      if (act === 'open-wizard') { state.studyPlan = null; ui.wizStep = 1; navigate('study-plan'); return; }
+      if (act === 'wiz-preset-date') { ui.wizDate = target.dataset.date; render(); return; }
+      if (act === 'wiz-step') {
+        const dEl = document.getElementById('wizDateInput'); if (dEl) ui.wizDate = dEl.value;
+        ui.wizStep = Number(target.dataset.step); render(); return;
+      }
+      if (act === 'wiz-pick-event') { ui.wizEventCode = target.dataset.code; render(); return; }
+      if (act === 'wiz-pick-goal') { ui.wizGoal = target.dataset.goal; render(); return; }
+      if (act === 'wiz-toggle-day') {
+        const dow = Number(target.dataset.dow);
+        if (ui.wizDays.includes(dow)) ui.wizDays = ui.wizDays.filter(x => x !== dow);
+        else ui.wizDays.push(dow);
+        render(); return;
+      }
+      if (act === 'wiz-build') { buildStudyPlan(); return; }
+      if (act === 'cal-today') { state.calYear = 2026; state.calMonth = 11; render(); return; }
+      if (act === 'cal-view') { state.calView = target.dataset.view; saveData(); render(); return; }
+      if (act === 'cal-prev') { if (state.calMonth===0){state.calMonth=11;state.calYear--;}else state.calMonth--; render(); return; }
+      if (act === 'cal-next') { if (state.calMonth===11){state.calMonth=0;state.calYear++;}else state.calMonth++; render(); return; }
+      if (act === 'launch-task') {
+        if (target.dataset.kind === 'AI Case Study') navigate('cases');
+        else if (target.dataset.kind === 'Mock Exam') navigate('exams');
+        else startEndless(target.dataset.cluster, target.dataset.area || 'ALL');
+        return;
+      }
+      if (act === 'open-task-modal') {
+        const iso = target.dataset.iso, id = target.dataset.id;
+        const t = state.studyPlan?.schedule?.[iso]?.find(x => x.id === id);
+        if (!t) return;
+        openModal(`
+          <span class="eyebrow">${esc(iso)} · ${esc(t.kind)}</span>
+          <h2 class="font-heading font-extrabold text-[22px] mt-1 mb-2">${esc(t.title)}</h2>
+          <p class="text-[13.5px] text-zinc-600 mb-5">Cluster: ${esc(t.cluster)}</p>
+          <div class="flex flex-wrap justify-between gap-2">
+            <button type="button" data-action="delete-task" data-iso="${esc(iso)}" data-id="${esc(id)}" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-700 text-[12.5px] font-semibold">Delete Task</button>
+            <div class="flex gap-2">
+              <button type="button" data-action="toggle-task-modal" data-iso="${esc(iso)}" data-id="${esc(id)}" class="px-4 py-2 rounded-xl border border-[#E5E2DA] text-[13px] font-semibold">${t.completed?'Mark Incomplete':'Mark Done'}</button>
+              <button type="button" data-action="launch-task" data-kind="${esc(t.kind)}" data-cluster="${esc(t.cluster)}" data-area="${esc(t.area||'ALL')}" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-[13px] font-semibold">Launch →</button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+      if (act === 'toggle-task-modal') {
+        const t = state.studyPlan?.schedule?.[target.dataset.iso]?.find(x => x.id === target.dataset.id);
+        if (t) { t.completed = !t.completed; saveData(); }
+        closeModal(); render(); return;
+      }
+      if (act === 'delete-task') {
+        const arr = state.studyPlan?.schedule?.[target.dataset.iso];
+        if (arr) state.studyPlan.schedule[target.dataset.iso] = arr.filter(x => x.id !== target.dataset.id);
+        saveData(); closeModal(); render(); toast('Task removed.'); return;
+      }
+      if (act === 'open-add-task') {
+        openModal(`
+          <span class="eyebrow">NEW STUDY SESSION</span>
+          <h2 class="font-heading font-extrabold text-[22px] mt-1 mb-4">Add Custom Task</h2>
+          <label class="block text-[12px] font-semibold mb-3">Title
+            <input id="newTaskTitle" type="text" placeholder="e.g., Pricing Ratios Review" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]" />
+          </label>
+          <label class="block text-[12px] font-semibold mb-3">Date
+            <input id="newTaskDate" type="date" value="${TODAY_ISO}" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]" />
+          </label>
+          <label class="block text-[12px] font-semibold mb-5">Type
+            <select id="newTaskKind" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]">
+              <option>Endless Practice</option><option>AI Case Study</option><option>Mock Exam</option>
+            </select>
+          </label>
+          <div class="flex justify-end gap-2">
+            <button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl border border-[#E5E2DA] text-[13px] font-semibold">Cancel</button>
+            <button type="button" data-action="save-new-task" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-[13px] font-semibold">Add Task</button>
+          </div>
+        `);
+        return;
+      }
+      if (act === 'save-new-task') {
+        const title = (document.getElementById('newTaskTitle')?.value || '').trim() || 'Custom Study Session';
+        const iso = document.getElementById('newTaskDate')?.value || TODAY_ISO;
+        const kind = document.getElementById('newTaskKind')?.value || 'Endless Practice';
+        if (!state.studyPlan.schedule[iso]) state.studyPlan.schedule[iso] = [];
+        state.studyPlan.schedule[iso].push({ id:'cust-'+Date.now(), title, kind, area:'ALL', cluster: state.studyPlan.cluster, completed:false });
+        saveData(); closeModal(); render(); toast('Custom task added!', 'ok'); return;
+      }
+
+      // Daily Hub
+      if (act === 'flip-card') { ui.cardFlipped = !ui.cardFlipped; render(); return; }
+      if (act === 'prev-card') { ui.cardIdx = (ui.cardIdx - 1 + PI_FLASHCARDS.length) % PI_FLASHCARDS.length; ui.cardFlipped = false; render(); return; }
+      if (act === 'next-card') { ui.cardIdx = (ui.cardIdx + 1) % PI_FLASHCARDS.length; ui.cardFlipped = false; render(); return; }
+      if (act === 'toggle-card-mastered') {
+        const term = PI_FLASHCARDS[ui.cardIdx].term;
+        if (state.masteredCards[term]) delete state.masteredCards[term]; else state.masteredCards[term] = true;
+        saveData(); render(); return;
+      }
+      if (act === 'mark-day-complete') {
+        (state.studyPlan?.schedule?.[TODAY_ISO] || []).forEach(t => t.completed = true);
+        logActivity('Completed all tasks for Today!');
+        saveData(); render(); toast('Day marked complete — streak updated!', 'ok'); return;
+      }
+
+      // Endless Practice
+      if (act === 'start-endless') { startEndless(target.dataset.cluster, target.dataset.area || 'ALL'); return; }
+      if (act === 'practice-back') { ui.practiceCluster = null; render(); return; }
+      if (act === 'practice-mode') { ui.practiceMode = target.dataset.mode; refillEndlessQueue(); ui.endless.currentQ = ui.endless.queue.pop() || null; ui.endless.selected = null; render(); return; }
+      if (act === 'toggle-shortcuts') { ui.showShortcuts = !ui.showShortcuts; render(); return; }
+      if (act === 'toggle-bookmark') {
+        const qid = target.dataset.qid;
+        if (state.bookmarked[qid]) delete state.bookmarked[qid]; else state.bookmarked[qid] = true;
+        saveData(); render(); return;
+      }
+      if (act === 'practice-answer') {
+        if (ui.endless.selected !== null || !ui.endless.currentQ) return;
+        const idx = Number(target.dataset.idx), q = ui.endless.currentQ, ok = idx === q.correctIndex;
+        ui.endless.selected = idx; ui.endless.sessionAnswered++;
+        if (ok) { ui.endless.sessionCorrect++; ui.endless.runStreak++; } else ui.endless.runStreak = 0;
+        state.answered[q.id] = { isCorrect:ok, selected:idx, area:q.instructionalArea, org:q.org, cluster:q.cluster, ts:Date.now() };
+        saveData(); render(); return;
+      }
+      if (act === 'practice-next') {
+        if (ui.endless.currentQ) ui.endless.history.push(ui.endless.currentQ);
+        if (!ui.endless.queue.length) refillEndlessQueue();
+        ui.endless.currentQ = ui.endless.queue.pop() || null;
+        ui.endless.selected = null; render(); return;
+      }
+      if (act === 'practice-prev') {
+        if (ui.endless.history.length) { ui.endless.currentQ = ui.endless.history.pop(); ui.endless.selected = null; render(); }
+        return;
+      }
+      if (act === 'reset-missed') {
+        openConfirmModal('Reset Missed Questions?', 'This clears incorrect marks so you can retry all questions fresh.', 'Reset Missed', () => {
+          Object.keys(state.answered).forEach(k => { if (!state.answered[k].isCorrect) delete state.answered[k]; });
+          saveData(); render(); toast('Missed history cleared.', 'ok');
+        });
+        return;
+      }
+
+      // Mock Exams
+      if (act === 'set-exam-len') { ui.examLength = Number(target.dataset.len); render(); return; }
+      if (act === 'toggle-exam-timed') { ui.examTimed = !ui.examTimed; render(); return; }
+      if (act === 'start-exam') {
+        const org = currentUser.preferredOrg, cluster = target.dataset.cluster, count = Number(target.dataset.count);
+        const qs = ALL_QUESTIONS.filter(q => q.org === org && q.cluster === cluster).slice().sort(() => Math.random() - 0.5).slice(0, count);
+        if (ui.activeExam?.timerId) clearInterval(ui.activeExam.timerId);
+        const mins = count === 100 ? (org==='DECA'?60:50) : count === 50 ? 35 : 20;
+        ui.activeExam = { org, cluster, title:`${cluster} (${count}Q)`, qs, ans:{}, flagged:{}, idx:0, left:mins*60, timed:ui.examTimed, paused:false, submitted:false, timerId:null };
+        if (ui.examTimed) {
+          ui.activeExam.timerId = setInterval(() => {
+            if (!ui.activeExam || ui.activeExam.submitted || ui.activeExam.paused) return;
+            ui.activeExam.left = Math.max(0, ui.activeExam.left - 1);
+            const el = document.getElementById('exClock');
+            if (el) el.textContent = `${Math.floor(ui.activeExam.left/60)}:${String(ui.activeExam.left%60).padStart(2,'0')}`;
+            if (ui.activeExam.left <= 0) submitActiveExam();
+          }, 1000);
+        }
+        render(); return;
+      }
+      if (act === 'exam-pause') { if (ui.activeExam) { ui.activeExam.paused = !ui.activeExam.paused; render(); } return; }
+      if (act === 'exam-flag') { if (ui.activeExam) { ui.activeExam.flagged[ui.activeExam.idx] = !ui.activeExam.flagged[ui.activeExam.idx]; render(); } return; }
+      if (act === 'exam-answer') { if (ui.activeExam) { ui.activeExam.ans[ui.activeExam.idx] = Number(target.dataset.idx); render(); } return; }
+      if (act === 'exam-prev') { if (ui.activeExam && ui.activeExam.idx > 0) { ui.activeExam.idx--; render(); } return; }
+      if (act === 'exam-next') { if (ui.activeExam && ui.activeExam.idx < ui.activeExam.qs.length - 1) { ui.activeExam.idx++; render(); } return; }
+      if (act === 'exam-jump') { if (ui.activeExam) { ui.activeExam.idx = Number(target.dataset.idx); render(); } return; }
+      if (act === 'exam-filter') { ui.examReportFilter = target.dataset.filter; render(); return; }
+      if (act === 'exam-exit') { if (ui.activeExam?.timerId) clearInterval(ui.activeExam.timerId); ui.activeExam = null; render(); return; }
+      if (act === 'exam-submit-confirm') {
+        openConfirmModal('Submit Mock Exam?', 'Are you ready to grade your answers and view the score report?', 'Submit Exam', submitActiveExam);
+        return;
+      }
+
+      // Cases & Voice Judge
+      if (act === 'case-org') { ui.caseOrg = target.dataset.org; ui.selectedEventCode = ''; render(); return; }
+      if (act === 'case-phase') { stopAllMedia(); stopSpeechAudio(); ui.casePhase = target.dataset.phase; render(); return; }
+      if (act === 'generate-case') { generateCase(); return; }
+      if (act === 'delete-saved-case') { state.savedCases = state.savedCases.filter(x => x.id !== target.dataset.id); saveData(); render(); toast('Case deleted.'); return; }
+      if (act === 'case-timer-toggle') {
+        if (ui.caseTimer.running) { clearInterval(ui.caseTimer.id); ui.caseTimer.id = null; ui.caseTimer.running = false; }
+        else {
+          ui.caseTimer.running = true;
+          ui.caseTimer.id = setInterval(() => {
+            if (!ui.caseTimer.running) return;
+            ui.caseTimer.secs = Math.max(0, ui.caseTimer.secs - 1);
+            const el = document.getElementById('judgeTimer');
+            if (el) el.textContent = `${Math.floor(ui.caseTimer.secs/60)}:${String(ui.caseTimer.secs%60).padStart(2,'0')}`;
+            if (ui.caseTimer.secs <= 0) { clearInterval(ui.caseTimer.id); ui.caseTimer.running = false; }
+          }, 1000);
+        }
+        render(); return;
+      }
+      if (act === 'case-timer-reset') {
+        if (ui.caseTimer.id) clearInterval(ui.caseTimer.id);
+        ui.caseTimer = { secs: Number(target.dataset.mins) * 60, running:false, id:null };
+        render(); return;
+      }
+      if (act === 'print-case') { window.print(); return; }
+      if (act === 'notes-tab') { ui.notesTab = target.dataset.tab; render(); return; }
+      if (act === 'clear-notes') { ui.caseNotes[ui.notesTab] = ''; render(); toast('Notes cleared.'); return; }
+      if (act === 'save-notes-draft') { saveData(); toast('Scratchpad draft saved!', 'ok'); return; }
+      if (act === 'case-to-present') {
+        if (ui.caseTimer.id) clearInterval(ui.caseTimer.id);
+        ui.caseTimer = { secs: (ui.activeCase?.presMin || 10) * 60, running:false, id:null };
+        ui.casePhase = 'present'; render(); return;
+      }
+      if (act === 'toggle-mic') { toggleMic(); return; }
+      if (act === 'toggle-manual-mode') { ui.manualMode = !ui.manualMode; render(); return; }
+      if (act === 'case-to-qa') { stopAllMedia(); ui.casePhase = 'qa'; render(); return; }
+      if (act === 'evaluate-case') { evaluateCase(); return; }
+      if (act === 'speak-text') {
+        if (!state.ttsEnabled) return;
+        stopSpeechAudio();
+        try { window.speechSynthesis.speak(new SpeechSynthesisUtterance(target.dataset.text)); } catch (err) {}
+        return;
+      }
+      if (act === 'speak-scorecard') {
+        if (!ui.scorecard) return;
+        stopSpeechAudio();
+        try { window.speechSynthesis.speak(new SpeechSynthesisUtterance(`Judge score: ${ui.scorecard.totalScore} out of 100, ${ui.scorecard.level}. ${ui.scorecard.summary}`)); } catch (err) {}
+        return;
+      }
+      if (act === 'stop-speech') { stopSpeechAudio(); return; }
+
+      // Analytics
+      if (act === 'analytics-range') { ui.analyticsRange = target.dataset.range; render(); return; }
+      if (act === 'reset-progress-confirm') {
+        openConfirmModal('Reset All Progress?', 'This clears your answered questions, exam history, and saved cases. Your account remains active.', 'Reset Everything', () => {
+          state = emptyData();
+          saveData(); render(); toast('Progress reset.', 'ok');
+        });
+        return;
+      }
+    });
+
+    function submitActiveExam() {
+      const ex = ui.activeExam; if (!ex || ex.submitted) return;
+      if (ex.timerId) clearInterval(ex.timerId);
+      ex.submitted = true;
+      let score = 0;
+      ex.qs.forEach((q,i) => { if (ex.ans[i] === q.correctIndex) score++; });
+      const pct = Math.round(score / ex.qs.length * 100);
+      state.examHistory.unshift({ id:'ex-'+Date.now(), org:ex.org, cluster:ex.cluster, title:ex.title, score, total:ex.qs.length, pct, tier:pct>=85?'Distinction':pct>=75?'Finalist':'Developing', ts:Date.now() });
+      logActivity(`Mock Exam: ${ex.title} (${pct}%)`);
+      saveData(); render();
+    }
+
+    document.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.dataset.action === 'toggle-task') {
+        const t = state.studyPlan?.schedule?.[el.dataset.iso]?.find(x => x.id === el.dataset.id);
+        if (t) {
+          t.completed = el.checked;
+          if (t.completed) { logActivity(`Completed: ${t.title}`); toast(`Checked off "${t.title}"`, 'ok'); }
+          saveData(); render();
+        }
+      } else if (el.dataset.action === 'toggle-pi-hit') {
+        if (el.checked) ui.piHits[el.dataset.idx] = true; else delete ui.piHits[el.dataset.idx];
+      } else if (el.id === 'wizCatSelect') { ui.wizCategory = el.value; render(); }
+      else if (el.id === 'wizDateInput') { ui.wizDate = el.value; }
+      else if (el.id === 'practiceAreaSelect') {
+        ui.practiceArea = el.value; refillEndlessQueue(); ui.endless.currentQ = ui.endless.queue.pop() || null; ui.endless.selected = null; render();
+      } else if (el.id === 'caseEventSelect') { ui.selectedEventCode = el.value; }
+      else if (el.id === 'caseDiffSelect') { ui.caseDifficulty = el.value; }
+    });
+
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.id === 'wizSearchInput') { ui.wizSearch = el.value; }
+      else if (el.id === 'caseSearchInput') { ui.caseEventSearch = el.value; }
+      else if (el.id === 'caseTopicInput') { ui.caseTopic = el.value; }
+      else if (el.id === 'caseNotesArea') { ui.caseNotes[ui.notesTab] = el.value; }
+      else if (el.id === 'manualTranscriptInput') { ui.transcriptFinal = el.value; updateLiveMetrics(); }
+      else if (el.classList.contains('qa-input')) { ui.qaAnswers[Number(el.dataset.qaIdx)] = el.value; }
+    });
+
+    document.addEventListener('submit', (e) => {
+      if (e.target.id === 'authForm') handleAuthSubmit(e);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closeHamburger(); return; }
+      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName) || !currentUser) return;
+      if (state.page === 'home' && blitz.status === 'active') {
+        const idx = {'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3,'A':0,'B':1,'C':2,'D':3}[e.key];
+        if (idx !== undefined) answerBlitz(idx);
+      }
+      if (state.page === 'practice' && ui.practiceCluster && ui.endless.currentQ) {
+        if (ui.endless.selected === null) {
+          const idx = {'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3,'A':0,'B':1,'C':2,'D':3}[e.key];
+          if (idx !== undefined) {
+            const btn = document.querySelector(`[data-action="practice-answer"][data-idx="${idx}"]`);
+            btn?.click();
+          }
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          document.querySelector('[data-action="practice-next"]')?.click();
+        }
+        if (e.key.toLowerCase() === 'b') {
+          document.querySelector('[data-action="toggle-bookmark"]')?.click();
+        }
+      }
+    });
+
+    /* ===================================================================
+       8. SAFE BOOT
+       =================================================================== */
+    function init() {
+      try {
+        if (fbAvailable && auth) {
+          onAuthStateChanged(auth, async (user) => {
+            if (user) {
+              currentUser = { uid: user.uid, name: user.displayName || user.email.split('@')[0], email: user.email, preferredOrg: 'DECA' };
+              await loadCloudData(user.uid);
+              ui.caseOrg = currentUser.preferredOrg;
+            }
+            render();
+          });
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.user) {
+              currentUser = parsed.user;
+              state = { ...emptyData(), ...parsed.state };
+              ui.caseOrg = currentUser.preferredOrg;
+            }
+          }
+          render();
+        }
+      } catch (err) {
+        console.error('CaseReady init error:', err);
+        render();
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  </script>
+</body>
+</html>
