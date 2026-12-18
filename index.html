@@ -308,7 +308,7 @@
         { code:'MTDM', name:'Marketing Management TDM', type:'Team Decision Making', cluster:'Marketing', prepMin:30, presMin:15, piCount:5 },
         { code:'STDM', name:'Sports & Entertainment Mktg TDM', type:'Team Decision Making', cluster:'Marketing', prepMin:30, presMin:15, piCount:5 },
         { code:'TTDM', name:'Travel & Tourism TDM', type:'Team Decision Making', cluster:'Hospitality & Tourism', prepMin:30, presMin:15, piCount:5 },
-        { code:'PFL', name:'Personal Financial Literacy', type:'Individual', cluster:'Personal Financial Literacy', prepMin:10, presMin:10, piCount:5 },
+        { code:'PFL', name:'Personal Financial Literacy', type:'Individual', cluster:'Personal Financial Literacy', prepMin:10, presMin:10, piCount:3 },
         { code:'PSE', name:'Professional Selling', type:'Selling & Consulting', cluster:'Marketing', prepMin:15, presMin:15, piCount:5 },
         { code:'HTPS', name:'Hospitality & Tourism Prof. Selling', type:'Selling & Consulting', cluster:'Hospitality & Tourism', prepMin:15, presMin:15, piCount:5 },
         { code:'FCE', name:'Financial Consulting', type:'Selling & Consulting', cluster:'Finance', prepMin:15, presMin:15, piCount:5 },
@@ -528,6 +528,9 @@
       // Landing gate
       authTab: 'signup',
       authOrg: 'DECA',
+      authName: '',
+      authEmail: '',
+      authPass: '',
       authShowPass: false,
       authError: '',
       authBusy: false,
@@ -559,7 +562,6 @@
       // Cases & Voice Judge
       caseOrg: null,
       selectedEventCode: '',
-      caseEventSearch: '',
       caseDifficulty: 'Provincial/State',
       caseTopic: '',
       generatingCase: false,
@@ -573,7 +575,11 @@
       manualMode: false,
       transcriptFinal: '',
       transcriptInterim: '',
-      speechStartMs: 0,
+      micNote: '',
+      activeSpeechMs: 0,
+      speechRunStart: 0,
+      usedMic: false,
+      prepChecklist: {},
       piHits: {},
       qaAnswers: ['', ''],
       scorecard: null,
@@ -588,7 +594,9 @@
     };
 
     let blitz = { status:'idle', timeLeft:30.0, timerId:null, queue:[], currentQ:null, correct:0, attempted:0, flash:null, isNewBest:false };
-    let recognition = null, audioCtx = null, analyser = null, micStream = null, waveRaf = null;
+    let recognition = null, shouldListen = false, activeDictTarget = null;
+    let committedFinal = '', sessionFinal = '', restartTimer = null, restartFailures = 0;
+    let audioCtx = null, analyser = null, micStream = null, waveRaf = null;
 
     function loadLocalUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch (e) { return {}; }
@@ -713,12 +721,52 @@
       `);
     }
 
-    function stopAllMedia() {
-      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+    function joinClean(a, b) {
+      return [String(a || '').trim(), String(b || '').trim()].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function stopWaveAndStream() {
       if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
       if (micStream) { try { micStream.getTracks().forEach(t => t.stop()); } catch (e) {} micStream = null; }
       if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      analyser = null;
+    }
+
+    function flushSpeechBuffer(includeInterim = true) {
+      const merged = includeInterim
+        ? joinClean(committedFinal, joinClean(sessionFinal, ui.transcriptInterim))
+        : joinClean(committedFinal, sessionFinal);
+      if (activeDictTarget === 'present' && merged) {
+        committedFinal = merged;
+        ui.transcriptFinal = merged;
+      } else if (activeDictTarget && activeDictTarget.startsWith('qa-') && merged) {
+        const idx = Number(activeDictTarget.split('-')[1]);
+        committedFinal = merged;
+        ui.qaAnswers[idx] = merged;
+      }
+      sessionFinal = '';
+      if (includeInterim) ui.transcriptInterim = '';
+    }
+
+    function stopAllMedia(flushInterim = true) {
+      shouldListen = false;
+      if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+      if (flushInterim) flushSpeechBuffer(true);
+      if (ui.speechRunStart) {
+        ui.activeSpeechMs += Math.max(0, Date.now() - ui.speechRunStart);
+        ui.speechRunStart = 0;
+      }
+      if (recognition) {
+        const rec = recognition;
+        recognition = null;
+        rec.onresult = null; rec.onend = null; rec.onerror = null; rec.onstart = null;
+        try { rec.stop(); } catch (e) { try { rec.abort(); } catch (e2) {} }
+      }
+      stopWaveAndStream();
       ui.isListening = false;
+      activeDictTarget = null;
+      if (typeof syncDictationInPlace === 'function' && ui.casePhase === 'present') syncDictationInPlace();
+      else if (typeof syncQaDictButtons === 'function' && ui.casePhase === 'qa') syncQaDictButtons();
     }
 
     function stopSpeechAudio() {
@@ -868,20 +916,20 @@
                 ${ui.authTab === 'signup' ? `
                   <div>
                     <label class="eyebrow mb-1" for="authName">FULL NAME</label>
-                    <input id="authName" name="name" type="text" placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
+                    <input id="authName" name="name" type="text" autocomplete="name" value="${esc(ui.authName)}" placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
                   </div>
                 ` : ''}
 
                 <div>
                   <label class="eyebrow mb-1" for="authEmail">EMAIL</label>
-                  <input id="authEmail" name="email" type="email" placeholder="you@school.ca" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
+                  <input id="authEmail" name="email" type="email" autocomplete="email" value="${esc(ui.authEmail)}" placeholder="you@school.ca" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
                 </div>
 
                 <div>
                   <label class="eyebrow mb-1" for="authPass">PASSWORD</label>
                   <div class="relative">
-                    <input id="authPass" name="password" type="${ui.authShowPass?'text':'password'}" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
-                    <button type="button" data-action="toggle-pass" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-bold text-zinc-600 hover:text-[#111827]">${ui.authShowPass?'Hide':'Show'}</button>
+                    <input id="authPass" name="password" type="${ui.authShowPass?'text':'password'}" autocomplete="${ui.authTab==='signup'?'new-password':'current-password'}" value="${esc(ui.authPass)}" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 pr-16 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px] focus:outline-none focus:ring-2 focus:ring-[#111827]" />
+                    <button type="button" id="togglePassBtn" data-action="toggle-pass" aria-pressed="${ui.authShowPass}" aria-label="${ui.authShowPass?'Hide password':'Show password'}" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-bold text-zinc-600 hover:text-[#111827]">${ui.authShowPass?'Hide':'Show'}</button>
                   </div>
                 </div>
 
@@ -1577,7 +1625,8 @@
                 <div class="py-3 flex flex-wrap items-center justify-between gap-2">
                   <div><strong>${esc(sc.eventCode)}</strong> — ${esc(sc.eventName)} <span class="font-mono-ui text-[11px] text-zinc-500">(${sc.org})</span></div>
                   <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#FCE98A] font-mono-ui text-[12px] font-bold">${sc.totalScore}/100</span>
+                    <span class="px-2.5 py-0.5 rounded-full border font-mono-ui text-[12px] font-bold ${sc.levelCls || 'bg-[#FCE98A] border-amber-300'}">${sc.totalScore}/100</span>
+                    ${sc.breakdown ? `<button type="button" data-action="view-saved-case" data-id="${esc(sc.id)}" class="px-2.5 py-1 rounded-lg border border-[#E5E2DA] text-[11.5px] font-semibold hover:bg-[#F4F2EC]">View</button>` : ''}
                     <button type="button" data-action="delete-saved-case" data-id="${esc(sc.id)}" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-700 text-[11.5px] font-semibold hover:bg-red-50">Delete</button>
                   </div>
                 </div>
@@ -1588,12 +1637,14 @@
       }
 
       if (ui.casePhase === 'setup' || !ui.activeCase) {
-        const filteredEvs = EVENTS_CATALOG[org].filter(e => !ui.caseEventSearch || `${e.code} ${e.name}`.toLowerCase().includes(ui.caseEventSearch.toLowerCase()));
+        const allEvs = EVENTS_CATALOG[org];
+        const byType = {};
+        allEvs.forEach(e => { (byType[e.type] = byType[e.type] || []).push(e); });
         return `
           <div class="max-w-5xl mx-auto px-4 lg:px-6 py-8">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <span class="eyebrow">AI CASE GENERATOR + REAL-TIME VOICE JUDGE</span>
+                <span class="eyebrow">OFFICIAL ${org} 2026–27 RUBRIC STUDIO + FAST DICTATION JUDGE</span>
                 <h1 class="font-heading font-extrabold text-[30px]">CaseReady Studio</h1>
               </div>
               <div class="flex items-center gap-2">
@@ -1605,21 +1656,18 @@
             </div>
 
             <div class="cr-card p-6 lg:p-8">
-              <div class="grid sm:grid-cols-2 gap-4 mb-4">
-                <label class="block text-[12px] font-semibold">Search Event
-                  <input type="text" id="caseSearchInput" placeholder="Filter by code or name…" value="${esc(ui.caseEventSearch)}" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]" />
+              <div class="grid sm:grid-cols-[1.65fr_1fr] gap-4 mb-4">
+                <label class="block text-[12px] font-semibold">Competitive Event (${allEvs.length} ${org} events)
+                  <select id="caseEventSelect" class="mt-1 w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]">
+                    ${Object.entries(byType).map(([type, list]) => `<optgroup label="${esc(type)}">${list.map(e => `<option value="${e.code}" ${ui.selectedEventCode===e.code?'selected':''}>${e.code} — ${esc(e.name)}</option>`).join('')}</optgroup>`).join('')}
+                  </select>
                 </label>
                 <label class="block text-[12px] font-semibold">Difficulty Level
-                  <select id="caseDiffSelect" class="mt-1 w-full p-2.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]">
+                  <select id="caseDiffSelect" class="mt-1 w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]">
                     ${['District/Regional','Provincial/State','ICDC/CNLC Finals'].map(d => `<option value="${d}" ${ui.caseDifficulty===d?'selected':''}>${d}</option>`).join('')}
                   </select>
                 </label>
               </div>
-              <label class="block text-[12px] font-semibold mb-4">Competitive Event (${filteredEvs.length} shown)
-                <select id="caseEventSelect" class="mt-1 w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]">
-                  ${filteredEvs.map(e => `<option value="${e.code}" ${ui.selectedEventCode===e.code?'selected':''}>${e.code} — ${esc(e.name)} (${e.type})</option>`).join('')}
-                </select>
-              </label>
               <label class="block text-[12px] font-semibold mb-5">Optional Industry / Topic
                 <input type="text" id="caseTopicInput" placeholder="e.g., AI SaaS startup, eco-tourism resort…" value="${esc(ui.caseTopic)}" class="mt-1 w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13.5px]" />
               </label>
@@ -1653,7 +1701,7 @@
                 <p class="text-[13.5px] leading-relaxed text-zinc-800 mb-5">${esc(c.situation)}</p>
                 <span class="eyebrow mb-2">PERFORMANCE INDICATORS (${c.performanceIndicators.length})</span>
                 <div class="space-y-1.5">
-                  ${c.performanceIndicators.map((p,i) => `<label class="flex items-start gap-2 text-[13px] text-zinc-700 cursor-pointer"><input type="checkbox" class="cr-check mt-0.5" data-action="toggle-pi-hit" data-idx="${i}" ${ui.piHits[i]?'checked':''} /><span>${esc(p)}</span></label>`).join('')}
+                  ${c.performanceIndicators.map((p,i) => `<label class="flex items-start gap-2 text-[13px] text-zinc-700 cursor-pointer"><input type="checkbox" class="cr-check mt-0.5" data-action="toggle-prep-check" data-idx="${i}" ${ui.prepChecklist[i]?'checked':''} /><span>${esc(p)}</span></label>`).join('')}
                 </div>
               </div>
               <div class="cr-card p-6 flex flex-col">
@@ -1672,18 +1720,22 @@
       }
 
       if (ui.casePhase === 'present') {
+        const activeNow = ui.isListening && activeDictTarget === 'present';
         return `
           <div class="max-w-6xl mx-auto px-4 lg:px-6 py-6">
             <div class="cr-card p-5 mb-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-full ${ui.isListening?'bg-emerald-600 animate-pulse':'bg-[#111827]'} text-white flex items-center justify-center font-bold">🎙</div>
-                <div><span class="eyebrow">PHASE 2 · ONLINE JUDGE</span><strong class="text-[16px]">Status: ${ui.judgeStatus}</strong></div>
+                <div id="micPulseIcon" class="w-11 h-11 rounded-full ${activeNow?'bg-emerald-600 animate-pulse':'bg-[#111827]'} text-white flex items-center justify-center font-bold">🎙</div>
+                <div>
+                  <span class="eyebrow">PHASE 2 · ONLINE JUDGE</span>
+                  <strong id="micStatusText" class="text-[15.5px]">${esc(activeNow ? 'Listening live…' : (ui.micNote || ui.judgeStatus))}</strong>
+                </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 font-mono-ui text-[12px]">
                 <span class="px-3 py-1 rounded-full bg-[#F4F2EC]">WPM: <strong id="liveWpm">0</strong></span>
                 <span class="px-3 py-1 rounded-full bg-[#F4F2EC]">Fillers: <strong id="liveFillers">0</strong></span>
-                <button type="button" data-action="toggle-mic" class="px-4 py-2 rounded-xl font-sans font-bold text-[12.5px] ${ui.isListening?'bg-red-600 text-white':'bg-emerald-600 text-white'}">${ui.isListening?'Stop Listening':'Start Listening (Mic)'}</button>
-                <button type="button" data-action="toggle-manual-mode" class="px-3 py-2 rounded-xl border border-[#E5E2DA] font-sans font-semibold text-[12px]">${ui.manualMode?'Hide Type Box':'Type Transcript'}</button>
+                <button type="button" id="micToggleBtn" data-action="toggle-mic" class="px-4 py-2 rounded-xl font-sans font-bold text-[12.5px] text-white ${activeNow?'bg-red-600':'bg-emerald-600'}">${activeNow?'■ Stop Dictating':'● Start Dictating'}</button>
+                <button type="button" data-action="clear-transcript" class="px-3 py-2 rounded-xl border border-[#E5E2DA] font-sans font-semibold text-[12px] hover:bg-[#F4F2EC]">Clear</button>
                 <button type="button" data-action="case-to-qa" class="px-4 py-2 rounded-xl font-sans font-bold text-[12.5px] bg-[#111827] text-[#FCE98A]">Proceed to Judge Q&amp;A →</button>
               </div>
             </div>
@@ -1692,14 +1744,14 @@
               <div class="cr-card p-5">
                 <span class="eyebrow mb-2">LIVE MICROPHONE WAVEFORM</span>
                 <canvas id="micWaveCanvas" width="520" height="72" class="w-full h-[72px] rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] mb-4"></canvas>
-                <span class="eyebrow mb-1">LIVE TRANSCRIPT</span>
-                <div id="liveTranscriptBox" class="min-h-[150px] p-4 rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] text-[13.5px] leading-relaxed text-zinc-800 mb-3">${esc((ui.transcriptFinal+' '+ui.transcriptInterim).trim() || 'Click "Start Listening (Mic)" or toggle "Type Transcript" below…')}</div>
-                <textarea id="manualTranscriptInput" rows="3" placeholder="Manual mode: type or paste your presentation transcript here…" class="w-full p-3 rounded-xl border border-[#E5E2DA] text-[12.5px] ${ui.manualMode?'':'hidden'}">${esc(ui.transcriptFinal)}</textarea>
+                <span class="eyebrow mb-1">LIVE TRANSCRIPT (DICTATE OR TYPE DIRECTLY)</span>
+                <textarea id="liveTranscriptBox" rows="8" placeholder='Click "Start Dictating" to stream speech instantly, or type your pitch here…' class="w-full p-4 rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] text-[13.5px] leading-relaxed text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#111827]">${esc(ui.transcriptFinal)}</textarea>
+                <div id="liveInterimBar" class="min-h-[22px] mt-1.5 text-[12.5px] italic text-emerald-700">${esc(activeNow ? ui.transcriptInterim : '')}</div>
               </div>
               <div class="cr-card p-5">
                 <span class="eyebrow mb-2">LIVE PI CHECKLIST (AUTO-LIGHTS GREEN)</span>
                 <div class="space-y-2">
-                  ${c.performanceIndicators.map((p,i) => `<div id="piChip-${i}" class="p-2.5 rounded-xl border text-[12px] font-medium ${ui.piHits[i]?'bg-emerald-50 border-emerald-400 text-emerald-900':'bg-[#FAF9F5] border-[#E5E2DA] text-zinc-700'}">${ui.piHits[i]?'✓ ':'○ '}${esc(p)}</div>`).join('')}
+                  ${c.performanceIndicators.map((p,i) => `<div id="piChip-${i}" class="p-2.5 rounded-xl border text-[12px] font-medium ${ui.piHits[i]?'bg-emerald-50 border-emerald-400 text-emerald-900':'bg-[#FAF9F5] border-[#E5E2DA] text-zinc-700'}"><span id="piMark-${i}">${ui.piHits[i]?'✓':'○'}</span> ${esc(p)}</div>`).join('')}
                 </div>
               </div>
             </div>
@@ -1717,12 +1769,13 @@
                 <div class="mb-5">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div class="font-semibold text-[14px]">Q${i+1}: “${esc(q)}”</div>
-                    <div class="flex gap-1.5">
+                    <div class="flex flex-wrap gap-1.5">
                       <button type="button" data-action="speak-text" data-text="${esc(q)}" class="px-2.5 py-1 rounded-lg border border-[#E5E2DA] text-[11px] font-semibold">🔊 Speak</button>
+                      <button type="button" id="qaMicBtn-${i}" data-action="toggle-qa-mic" data-idx="${i}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">● Dictate</button>
                       <button type="button" data-action="stop-speech" class="px-2.5 py-1 rounded-lg border border-[#E5E2DA] text-[11px] font-semibold">Stop Audio</button>
                     </div>
                   </div>
-                  <textarea class="qa-input w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]" data-qa-idx="${i}" rows="3" placeholder="Type your concise response…">${esc(ui.qaAnswers[i] || '')}</textarea>
+                  <textarea id="qaInput-${i}" class="qa-input w-full p-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F5] text-[13px]" data-qa-idx="${i}" rows="3" placeholder="Dictate or type your concise response…">${esc(ui.qaAnswers[i] || '')}</textarea>
                 </div>
               `).join('')}
               <div class="flex justify-end gap-2 mt-5">
@@ -1739,12 +1792,12 @@
 
       const sc = ui.scorecard;
       return `
-        <div class="max-w-4xl mx-auto px-4 py-7 flex flex-col gap-4">
+        <div class="max-w-5xl mx-auto px-4 py-7 flex flex-col gap-4">
           <div class="cr-card p-7 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span class="eyebrow">100-POINT JUDGE EVALUATION FORM</span>
+              <span class="eyebrow">${esc(sc.rubricTitle || '100-POINT OFFICIAL EVALUATION FORM')}</span>
               <h1 class="font-heading font-extrabold text-[44px] leading-none mt-1">${sc.totalScore}<span class="text-[20px] text-zinc-400"> / 100</span></h1>
-              <span class="inline-block mt-2 px-3 py-1 rounded-full bg-[#FCE98A] border border-amber-300 font-bold text-[12.5px]">${esc(sc.level)}</span>
+              <span class="inline-block mt-2 px-3 py-1 rounded-full border font-bold text-[12.5px] ${sc.levelCls || 'bg-[#FCE98A] border-amber-300'}">${esc(sc.level)}</span>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" data-action="speak-scorecard" class="px-4 py-2.5 rounded-xl border border-[#E5E2DA] bg-white font-semibold text-[13px]">🔊 Read Feedback Aloud</button>
@@ -1752,7 +1805,36 @@
               <button type="button" data-action="case-phase" data-phase="setup" class="px-4 py-2.5 rounded-xl bg-[#111827] text-white font-semibold text-[13px]">Generate Another Case</button>
             </div>
           </div>
+          ${(sc.flags && sc.flags.length) ? `
+            <div class="p-4 rounded-xl bg-red-50 border border-red-300 text-red-900 text-[13px]">
+              <strong>Rubric Penalties Triggered:</strong>
+              <ul class="list-disc pl-5 mt-1 space-y-0.5">${sc.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
           <div class="cr-card p-6"><span class="eyebrow mb-1">JUDGE SUMMARY</span><p class="text-[14px] leading-relaxed">${esc(sc.summary)}</p></div>
+          ${(sc.breakdown && sc.breakdown.length) ? `
+            <div class="cr-card p-5 overflow-x-auto scroll-subtle">
+              <span class="eyebrow mb-3">OFFICIAL RUBRIC BREAKDOWN (SUM = ${sc.totalScore}/100)</span>
+              <table class="w-full text-left border-collapse text-[12.5px] min-w-[640px]">
+                <thead>
+                  <tr class="border-b border-[#E5E2DA] text-zinc-500 font-mono-ui text-[10.5px] uppercase">
+                    <th class="py-2 pr-3">Section</th><th class="py-2 pr-3">Criterion</th><th class="py-2 pr-3">Rating</th><th class="py-2 pr-3">Score</th><th class="py-2">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E2DA]">
+                  ${sc.breakdown.map(r => `
+                    <tr>
+                      <td class="py-2.5 pr-3 text-zinc-500 font-medium whitespace-nowrap">${esc(r.section)}</td>
+                      <td class="py-2.5 pr-3 font-semibold">${esc(r.criterion)}</td>
+                      <td class="py-2.5 pr-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border text-[10.5px] font-bold ${r.tierCls || 'bg-[#F4F2EC] border-[#E5E2DA]'}">${esc(r.tier)}</span></td>
+                      <td class="py-2.5 pr-3 font-mono-ui font-bold whitespace-nowrap">${r.score}/${r.max}</td>
+                      <td class="py-2.5 text-zinc-600">${esc(r.note)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="cr-card p-5"><span class="eyebrow text-emerald-700 mb-2">TOP STRENGTHS</span><ul class="list-disc pl-5 text-[13px] space-y-1.5">${sc.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
             <div class="cr-card p-5"><span class="eyebrow text-rose-600 mb-2">PRIORITY FIXES</span><ul class="list-disc pl-5 text-[13px] space-y-1.5">${sc.fixes.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
@@ -1965,6 +2047,311 @@
       } catch (e) { return null; }
     }
 
+    const FILLER_REGEX = /\b(um|uh|umm|uhh|er|erm|ah|hmm|basically|literally|you know|sort of|kind of)\b/g;
+    const SAFE_BEFORE_LIKE = /\b(would|could|should|will|did|do|does|feel|feels|felt|look|looks|looked|sound|sounds|seem|seems|act|acts|just|really|more|less|things|products|services|customers|people|companies|brands|users|investors|employees)\s*$/i;
+
+    function countFillers(text) {
+      const lower = String(text || '').toLowerCase();
+      let count = (lower.match(FILLER_REGEX) || []).length;
+      const likeRe = /\blike\b/g;
+      let m;
+      while ((m = likeRe.exec(lower)) !== null) {
+        if (!SAFE_BEFORE_LIKE.test(lower.slice(Math.max(0, m.index - 22), m.index))) count++;
+      }
+      return count;
+    }
+
+    const COMMON_EN_WORDS = new Set(['the','be','to','of','and','a','in','that','have','i','it','for','not','on','with','he','as','you','do','at','this','but','his','by','from','they','we','say','her','she','or','an','will','my','one','all','would','there','their','what','so','up','out','if','about','who','get','which','go','me','when','make','can','like','time','no','just','him','know','take','into','year','your','good','some','could','them','see','other','than','then','now','only','come','its','over','think','also','back','after','use','two','how','our','work','first','well','way','even','new','want','because','any','these','give','day','most','us','should','need','help','plan','more','less','is','are','was','were','am','been','being','has','had','does','did','may','might','must','very','each','both','here','where','why','while','during','before','through','between','under','above','within','without','per','via','hello','morning','afternoon','thank','thanks','today','welcome','questions']);
+    const BUSINESS_TERMS = new Set(['revenue','sales','profit','margin','margins','cogs','cost','costs','budget','roi','kpi','kpis','metric','metrics','cac','ltv','churn','retention','repeat','loyalty','nps','conversion','customer','customers','client','clients','consumer','consumers','buyer','buyers','market','target','segment','segmentation','demographic','psychographic','geographic','brand','branding','equity','positioning','differentiation','value','proposition','pricing','price','prices','discount','tier','subscription','bundle','skimming','penetration','elastic','elasticity','channel','channels','distribution','retail','wholesale','dtc','ecommerce','online','social','media','campaign','ad','ads','advertising','promotion','pr','marketing','influencer','seo','email','crm','analytics','data','forecast','projection','payback','breakeven','npv','cash','flow','liquidity','ratio','assets','liabilities','debt','capital','investment','invest','investor','investors','funding','grant','loan','expense','expenses','overhead','fixed','variable','unit','economics','inventory','supply','chain','supplier','suppliers','vendor','vendors','logistics','operations','efficiency','automation','workflow','productivity','capacity','quality','staff','employee','employees','team','hiring','training','onboarding','culture','compensation','wage','salary','leadership','manager','management','executive','stakeholder','stakeholders','board','governance','strategy','strategic','goal','goals','objective','objectives','swot','pest','timeline','phase','phased','milestone','roadmap','week','weeks','month','months','quarter','q1','q2','q3','q4','day','launch','pilot','test','audit','review','survey','feedback','risk','risks','mitigate','mitigation','contingency','backup','compliance','regulation','law','legal','contract','liability','trademark','patent','privacy','cybersecurity','mfa','ethics','ethical','transparent','transparency','sustainable','sustainability','esg','community','impact','competitor','competitors','competitive','advantage','growth','scale','expand','expansion','turnaround','diagnose','solution','recommend','recommendation','alternative','alternatives','tradeoff','option','options','benchmark','partnership','upsell','gross','net','operating','ebitda','annual','monthly','weekly','daily','dollar','percent','funnel','objection','closing','summary','recap','accounting','balance','income','statement','yield','dividend','portfolio','diversify','savings','credit','interest','compound','emergency','tax','tfsa','rrsp','roth','acquisition','stakeholders','referral','personalized','freemium','workshop','pop-up','cohort','margin','profitability','reinvest']);
+    const TROLL_PHRASES = ['skibidi','rizz','sigma','gyatt','no cap','deez','ligma','ohio','fanum','mewing','yeet','cringe','fortnite','minecraft','roblox','tiktok','gta','valorant','pokemon','anime','meme','i do not know','i dont know','dont know','idk','no idea','not sure','who cares','dont care','do not care','whatever','blah','nothing','give me 100','give me a 100','full marks','auto pass','please pass','bored','boring','stupid','dumb','idiot','moron','loser','trash','garbage','poop','fart','booty','pee','toilet','diarrhea','puke','pizza','burger','tacos','nuggets','mcdonalds','kfc','banana','potato','testing one two','test test','hello hello','blah blah','yada yada','lorem ipsum','lmao','lmfao','rofl','lol','bruh','yolo','swag','sheesh','bussin','goofy','clown','bozo','poggers','uwu','watch netflix','play video games','skip this','i quit','v-bucks','vbucks','robux','chicken jockey','tung tung','brainrot','just vibes','wing it','sleep all day','take a nap','skip work'];
+    const HARMFUL_ADVICE_PATTERNS = [
+      { re:/\b(fire|sack|terminate)\s+(everyone|everybody|all\s+(the\s+)?(staff|employees|workers|people|managers))\b/i, msg:'Recommends firing the entire workforce' },
+      { re:/\b(steal|rob|embezzle|scam|defraud|fraud|bribe|launder|extort|blackmail|hack|smuggle|sell\s+drugs|counterfeit|money\s+laundering)\b/i, msg:'Proposes illegal or fraudulent conduct' },
+      { re:/\b(break\s+the\s+law|evade\s+tax|cheat\s+tax|tax\s+evasion|ignore\s+(the\s+)?(law|regulations|safety|privacy|customers)|stop\s+paying\s+(workers|staff|employees|taxes|rent))\b/i, msg:'Ignores legal, payroll, or regulatory compliance' },
+      { re:/\b(lie\s+to|deceive|trick|scam|rip\s+off|mislead|threaten|insult|yell\s+at)\s+(the\s+)?(customers|clients|investors|public|board|judge|staff)\b/i, msg:'Recommends deceiving or abusing stakeholders' },
+      { re:/\b(go\s+bankrupt|declare\s+bankruptcy|shut\s+(it|everything|the\s+company|the\s+business)\s+down|burn\s+(it|everything|the\s+building)\s+down|blow\s+(it|everything)\s+up|delete\s+the\s+database)\b/i, msg:'Proposes shutting down or destroying the business' },
+      { re:/\b(do\s+nothing|give\s+up|just\s+quit|abandon\s+(the\s+)?(company|business|project)|run\s+away)\b/i, msg:'Offers no constructive solution' },
+      { re:/\b(raise|hike|increase|charge)\s+(the\s+)?prices?\s+(by\s+|to\s+)?\$?(500|1000|10000|999|million|billion)/i, msg:'Proposes absurd price hikes' },
+      { re:/\b(make\s+everything\s+free|give\s+everything\s+away\s+(for\s+)?free)\b/i, msg:'Proposes economically destructive pricing' },
+      { re:/\b(gamble|casino|lottery|bet\s+(all|everything)|buy\s+memecoin|yolo\s+into\s+crypto|dogecoin|lamborghini|yacht|party\s+with\s+(the\s+)?budget|spend\s+(it\s+)?all\s+on\s+(pizza|candy|games|partying|shoes|drip))\b/i, msg:'Proposes reckless or nonsensical use of company funds' }
+    ];
+
+    function countWholeTerm(text, term) {
+      const escaped = String(term).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(text);
+    }
+
+    function detectGibberish(words) {
+      if (!words.length) return { gibberish: false, ratio: 0 };
+      let bad = 0;
+      for (const raw of words) {
+        const w = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!w) { bad++; continue; }
+        if (/^\d+$/.test(w)) continue;
+        const alpha = w.replace(/[^a-z]/g, '');
+        if (!alpha.length || /(.)\1{3,}/.test(alpha) || (alpha.length >= 6 && !/[aeiouy]/.test(alpha)) || /[bcdfghjklmnpqrstvwxz]{5,}/.test(alpha) || (alpha.length >= 4 && /^(asdf|qwer|zxcv|hjkl|yuio|jklm|sdfg|dfgh)/.test(alpha)) || alpha.length >= 18) {
+          bad++; continue;
+        }
+        if (!COMMON_EN_WORDS.has(alpha) && !BUSINESS_TERMS.has(alpha) && alpha.length >= 7) {
+          const vowels = (alpha.match(/[aeiouy]/g) || []).length;
+          if (vowels / alpha.length < 0.18 || vowels / alpha.length > 0.78) bad++;
+        }
+      }
+      const ratio = bad / words.length;
+      return { gibberish: ratio >= 0.48, ratio };
+    }
+
+    function computeNgramOverlap(textA, textB, n = 4) {
+      const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+      const a = norm(textA), b = norm(textB);
+      if (a.length < n + 4 || b.length < n) return 0;
+      const bSet = new Set();
+      for (let i = 0; i <= b.length - n; i++) bSet.add(b.slice(i, i + n).join(' '));
+      let hits = 0, total = 0;
+      for (let i = 0; i <= a.length - n; i++) { total++; if (bSet.has(a.slice(i, i + n).join(' '))) hits++; }
+      return total ? hits / total : 0;
+    }
+
+    function getRubricTier(org, ratio) {
+      if (org === 'FBLC') {
+        if (ratio >= 0.86) return { label:'Exceeds Expectations', cls:'bg-emerald-100 text-emerald-800 border-emerald-300' };
+        if (ratio >= 0.65) return { label:'Meets Expectations', cls:'bg-blue-100 text-blue-800 border-blue-300' };
+        if (ratio >= 0.35) return { label:'Below Expectations', cls:'bg-amber-100 text-amber-800 border-amber-300' };
+        return { label:'Not Demonstrated', cls:'bg-red-100 text-red-800 border-red-300' };
+      }
+      if (ratio >= 0.86) return { label:'Exemplary', cls:'bg-emerald-100 text-emerald-800 border-emerald-300' };
+      if (ratio >= 0.65) return { label:'Proficient', cls:'bg-blue-100 text-blue-800 border-blue-300' };
+      if (ratio >= 0.35) return { label:'Developing', cls:'bg-amber-100 text-amber-800 border-amber-300' };
+      return { label:'Novice', cls:'bg-red-100 text-red-800 border-red-300' };
+    }
+
+    function evaluateSingleQa(answer, qIndex) {
+      const clean = String(answer || '').trim();
+      if (!clean) return { scoreRatio: 0, note: `Q${qIndex+1}: Blank (no answer).` };
+      const words = clean.split(/\s+/).filter(Boolean);
+      const lower = clean.toLowerCase();
+      const gib = detectGibberish(words);
+      const hasTroll = TROLL_PHRASES.some(p => countWholeTerm(lower, p));
+      const hasHarm = HARMFUL_ADVICE_PATTERNS.some(h => h.re.test(clean));
+      const bizHits = new Set();
+      words.forEach(w => { const norm = w.toLowerCase().replace(/[^a-z0-9-]/g, ''); if (BUSINESS_TERMS.has(norm)) bizHits.add(norm); });
+      if (gib.gibberish || (hasTroll && bizHits.size === 0)) return { scoreRatio: 0, note: `Q${qIndex+1}: Nonsense or unprofessional response.` };
+      if (hasHarm) return { scoreRatio: 0.05, note: `Q${qIndex+1}: Poor or harmful business judgment.` };
+      if (words.length < 5 && bizHits.size === 0) return { scoreRatio: 0.05, note: `Q${qIndex+1}: Too brief; lacks reasoning.` };
+      const hasNum = /\d/.test(clean);
+      const targetHit = qIndex === 0
+        ? /(cut|half|priorit|budget|focus|phase|delay|organic|core|defer|roi|margin)/.test(lower)
+        : /(kpi|metric|roi|nps|cac|ltv|margin|retention|conversion|churn|percent|%|day|30|track|measure|ratio)/.test(lower);
+      let ratio = 0.22 + (words.length >= 12 ? 0.22 : 0) + (words.length >= 25 ? 0.14 : 0) + Math.min(0.24, bizHits.size * 0.06) + (hasNum ? 0.10 : 0) + (targetHit ? 0.16 : 0) - (hasTroll ? 0.45 : 0);
+      ratio = Math.max(0, Math.min(1, ratio));
+      return { scoreRatio: ratio, note: ratio >= 0.8 ? `Q${qIndex+1}: Direct, quantified answer.` : ratio >= 0.55 ? `Q${qIndex+1}: Solid; add exact KPI/number.` : `Q${qIndex+1}: Too vague or brief.` };
+    }
+
+    function scorePresentationLocal(c, rawTranscript, qaAnswers, meta) {
+      const org = c.org;
+      const transcript = String(rawTranscript || '').trim();
+      const qaText = (qaAnswers || []).map(x => String(x || '').trim()).filter(Boolean).join(' ');
+      const combined = joinClean(transcript, qaText);
+      const tWords = transcript.split(/\s+/).filter(Boolean);
+      const qaWordsCount = qaText.split(/\s+/).filter(Boolean).length;
+      const cLower = combined.toLowerCase();
+
+      const flags = [];
+      let hardCap = 100;
+
+      if (tWords.length === 0 && qaWordsCount === 0) {
+        flags.push('Empty submission — no presentation or Q&A provided.');
+        hardCap = 0;
+      } else if (tWords.length < 5 && qaWordsCount < 5) {
+        flags.push('Minimal effort — under 5 words presented.');
+        hardCap = Math.min(hardCap, 8);
+      }
+
+      const gib = detectGibberish(tWords.length ? tWords : qaText.split(/\s+/).filter(Boolean));
+      if (gib.gibberish) {
+        flags.push('Unintelligible / gibberish text detected.');
+        hardCap = Math.min(hardCap, 6);
+      }
+
+      const tokens = transcript.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !COMMON_EN_WORDS.has(w));
+      const uniqueTokens = new Set(tokens);
+      const isSpam = tokens.length >= 12 && (uniqueTokens.size / tokens.length) < 0.34;
+      if (isSpam) {
+        flags.push(`Severe repetition / word spam (${Math.round((uniqueTokens.size / tokens.length) * 100)}% unique words).`);
+        hardCap = Math.min(hardCap, 12);
+      }
+      const effWords = isSpam ? Math.min(tWords.length, uniqueTokens.size * 2) : tWords.length;
+
+      const overlap = computeNgramOverlap(transcript, c.situation || '', 4);
+      if (overlap >= 0.45 && tWords.length >= 18) {
+        flags.push(`Verbatim copy-paste of prompt (${Math.round(overlap * 100)}% overlap).`);
+        hardCap = Math.min(hardCap, 22);
+      }
+
+      const matchedTrolls = TROLL_PHRASES.filter(p => countWholeTerm(cLower, p));
+      const harmfulHits = HARMFUL_ADVICE_PATTERNS.filter(h => h.re.test(combined));
+      if (harmfulHits.length > 0) {
+        flags.push(`Unacceptable/harmful advice: ${harmfulHits.map(h => h.msg).join('; ')}.`);
+        hardCap = Math.min(hardCap, harmfulHits.length >= 2 || effWords < 60 ? 12 : 24);
+      }
+
+      const bizTermsSet = new Set();
+      cLower.replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).forEach(w => {
+        const s = w.replace(/s$/, '');
+        if (BUSINESS_TERMS.has(w) || BUSINESS_TERMS.has(s)) bizTermsSet.add(BUSINESS_TERMS.has(w) ? w : s);
+      });
+      const numbersInCase = (c.situation || '').match(/\$?\d[\d,.]*%?/g) || [];
+      const numbersInSpeech = combined.match(/\$?\d[\d,.]*%?/g) || [];
+      const caseAnchorHits = numbersInCase.filter(n => {
+        const cl = n.replace(/[$,%]/g, '');
+        return cl.length >= 1 && combined.includes(cl);
+      }).length;
+
+      const fillerCount = countFillers(transcript);
+      const fillerRate = effWords > 0 ? fillerCount / effWords : 0;
+
+      const piEvaluations = (c.performanceIndicators || []).map((piLabel, idx) => {
+        const m = c.piMeta?.[idx] || { primary: c.keywords?.[idx] || [], secondary: [] };
+        const prim = [...new Set((m.primary || []).filter(k => countWholeTerm(cLower, k)))];
+        const sec = [...new Set((m.secondary || []).filter(k => countWholeTerm(cLower, k)))];
+        let ratio = 0;
+        if (prim.length === 0 && sec.length === 1) ratio = 0.16;
+        else if (prim.length === 0 && sec.length > 1) ratio = Math.min(0.42, 0.18 + sec.length * 0.08);
+        else if (prim.length > 0) {
+          ratio = 0.34 + Math.min(0.36, prim.length * 0.13) + Math.min(0.20, sec.length * 0.06)
+                + (numbersInSpeech.length >= 2 ? 0.08 : 0) + (effWords >= 120 ? 0.06 : 0);
+        }
+        if (harmfulHits.length > 0) ratio *= 0.20;
+        if (gib.gibberish || isSpam || (matchedTrolls.length >= 2 && bizTermsSet.size <= 2)) ratio = 0;
+        ratio = Math.max(0, Math.min(1, ratio));
+        return {
+          label: piLabel,
+          ratio,
+          primCount: prim.length,
+          secCount: sec.length,
+          note: (prim.length || sec.length) ? `Matched: ${[...prim, ...sec].slice(0, 5).join(', ')}` : 'Not demonstrated in speech.'
+        };
+      });
+      const piMatchedCount = piEvaluations.filter(p => p.primCount > 0 || p.secCount >= 2).length;
+
+      if (matchedTrolls.length > 0) {
+        if (bizTermsSet.size <= 2 || matchedTrolls.length >= 2) {
+          flags.push(`Unprofessional / trolling content (${matchedTrolls.slice(0, 4).join(', ')}).`);
+          hardCap = Math.min(hardCap, bizTermsSet.size === 0 ? 6 : 14);
+        } else {
+          flags.push(`Unprofessional phrasing (${matchedTrolls.slice(0, 3).join(', ')}).`);
+          hardCap = Math.min(hardCap, 58);
+        }
+      }
+      if (!gib.gibberish && !isSpam && (tWords.length >= 5 || qaWordsCount >= 5)) {
+        if (bizTermsSet.size === 0 && piMatchedCount === 0 && caseAnchorHits === 0) {
+          flags.push('Completely off-topic — zero relevant business or case concepts.');
+          hardCap = Math.min(hardCap, 11);
+        } else if (bizTermsSet.size <= 1 && piMatchedCount === 0 && caseAnchorHits === 0) {
+          flags.push('Nearly off-topic — insufficient business reasoning.');
+          hardCap = Math.min(hardCap, 20);
+        }
+      }
+
+      const hasLogic = /\b(because|therefore|since|as a result|so that|trade-off|tradeoff|compared to|however|first|second|third|finally|alternatively|option)\b/i.test(combined);
+      const hasStructure = /\b(good (morning|afternoon)|hello judge|first|second|third|in conclusion|to recap|summary|thank you|questions)\b/i.test(transcript);
+      const hasCreative = /\b(loyalty|gamif|bundle|tier|subscription|referral|partner|pilot|automation|personalized|community|pop-up|workshop|freemium|upsell|vip|ambassador)\b/i.test(combined);
+      const hasTimeline = /\b(90|30|60|week|month|quarter|q1|phase|timeline|milestone|roadmap)\b/i.test(cLower);
+
+      const qa0 = evaluateSingleQa(qaAnswers?.[0], 0);
+      const qa1 = evaluateSingleQa(qaAnswers?.[1], 1);
+      const qaRatio = (qa0.scoreRatio + qa1.scoreRatio) / 2;
+      const depth = Math.min(1, effWords / 180);
+      const bizDensity = Math.min(1, bizTermsSet.size / 12);
+
+      let criticalRatio = Math.min(1, depth * 0.35 + bizDensity * 0.35 + (hasLogic ? 0.18 : 0) + (caseAnchorHits >= 1 ? 0.12 : 0));
+      let decisionRatio = Math.min(1, (piMatchedCount / Math.max(1, piEvaluations.length)) * 0.45 + (numbersInSpeech.length >= 2 ? 0.20 : numbersInSpeech.length * 0.08) + (hasLogic ? 0.18 : 0) + bizDensity * 0.17);
+      let commRatio = Math.min(1, depth * 0.35 + (hasStructure ? 0.30 : 0) + (fillerRate <= 0.025 ? 0.20 : fillerRate <= 0.055 ? 0.10 : 0) + (effWords >= 40 ? 0.15 : 0));
+      let uniqueRatio = Math.min(1, depth * 0.25 + (hasCreative ? 0.50 : 0.08) + (caseAnchorHits >= 1 ? 0.25 : 0));
+      let practicalRatio = Math.min(1, (hasTimeline ? 0.40 : 0.05) + (numbersInSpeech.length >= 2 ? 0.35 : numbersInSpeech.length * 0.15) + depth * 0.25);
+      let effectiveRatio = Math.min(1, (piMatchedCount / Math.max(1, piEvaluations.length)) * 0.50 + (caseAnchorHits >= 1 ? 0.25 : 0) + (hasLogic ? 0.25 : 0));
+      let overallRatio = Math.min(1, qaRatio * 0.50 + commRatio * 0.30 + decisionRatio * 0.20);
+
+      if (meta?.usedMic && meta.activeSpeechMs >= 5000 && tWords.length >= 8) {
+        const wpm = Math.round(tWords.length / (meta.activeSpeechMs / 60000));
+        if (wpm >= 115 && wpm <= 165) commRatio = Math.min(1, commRatio + 0.06);
+        else if (wpm < 80 || wpm > 200) commRatio = Math.max(0, commRatio - 0.10);
+      }
+      if (matchedTrolls.length > 0) { commRatio *= 0.2; overallRatio *= 0.2; }
+      if (harmfulHits.length > 0) { decisionRatio = practicalRatio = effectiveRatio = overallRatio = 0.05; }
+      if (gib.gibberish || isSpam) { criticalRatio = decisionRatio = commRatio = uniqueRatio = practicalRatio = effectiveRatio = overallRatio = 0; }
+
+      let rubricTitle = '', items = [];
+      if (org === 'FBLC') {
+        rubricTitle = 'FBLC Role Play Presentation Rating Sheet (100 pts)';
+        items = [
+          { section:'Content & Analysis', criterion:'Problem is understood & well defined', max:15, ratio:piEvaluations[0]?.ratio ?? criticalRatio, note:piEvaluations[0]?.note || 'State the core issue clearly.' },
+          { section:'Content & Analysis', criterion:'Knowledge & industry concepts applied', max:20, ratio:Math.min(1, bizDensity * 0.55 + criticalRatio * 0.45), note:`${bizTermsSet.size} business terms; ${caseAnchorHits} case figure(s).` },
+          { section:'Content & Analysis', criterion:'Alternatives, risks & recommendation', max:20, ratio:decisionRatio, note:hasLogic ? 'Showed trade-off / causal reasoning.' : 'Missing alternatives or justification.' },
+          { section:'Content & Analysis', criterion:'Implementation plan, budget & KPIs', max:20, ratio:practicalRatio, note:`${numbersInSpeech.length} figure(s); timeline: ${hasTimeline ? 'yes' : 'no'}.` },
+          { section:'Delivery', criterion:'Organization, clarity & business language', max:10, ratio:commRatio, note:`${effWords} effective words; structure: ${hasStructure ? 'clear' : 'weak'}.` },
+          { section:'Delivery', criterion:'Self-confidence, poise & voice control', max:5, ratio:Math.max(0, Math.min(1, (matchedTrolls.length ? 0 : 0.5) + (harmfulHits.length ? 0 : 0.25) + (fillerRate <= 0.03 ? 0.25 : 0.1))), note:`${fillerCount} filler word(s).` },
+          { section:'Judge Interaction', criterion:'Interacted with judges (Q&A)', max:10, ratio:qaRatio, note:`${qa0.note} ${qa1.note}` }
+        ];
+      } else {
+        const isPrinciples = piEvaluations.length === 4;
+        const isPFL = piEvaluations.length === 3;
+        const isFinanceAcc = ['ACT','BFS','FCE','FOR','PFN','FTDM'].includes(c.eventCode);
+        const isTDM = String(c.eventCode || '').endsWith('TDM');
+        const piMax = isPFL ? 17 : isPrinciples ? 12 : 10;
+        const impMax = isPFL ? 7 : isPrinciples ? 10 : 8;
+        const piTotal = piMax * piEvaluations.length;
+        rubricTitle = `DECA 2026–27 Evaluation Form (${piTotal} PI + 24 Solution + 18 Competencies + ${impMax} Impression)`;
+        piEvaluations.forEach((p, idx) => items.push({ section:'Performance Indicators', criterion:`PI ${idx + 1}: ${p.label}`, max:piMax, ratio:p.ratio, note:p.note }));
+        items.push({
+          section:'Solution',
+          criterion: isFinanceAcc ? 'Accurate (technically correct & compliant)' : 'Unique (original, thoughtful approach)',
+          max:8,
+          ratio: isFinanceAcc ? Math.min(1, decisionRatio * 0.65 + (numbersInSpeech.length >= 2 ? 0.35 : 0.1)) : uniqueRatio,
+          note: isFinanceAcc ? 'Accuracy of calculations & financial reasoning.' : (hasCreative ? 'Differentiated strategy detected.' : 'Generic or minimal original thinking.')
+        });
+        items.push({ section:'Solution', criterion:'Practical (realistic, budgeted & timed)', max:8, ratio:practicalRatio, note:`${numbersInSpeech.length} figure(s); timeline: ${hasTimeline ? 'yes' : 'no'}.` });
+        items.push({ section:'Solution', criterion:'Effective (solves scenario goal & KPIs)', max:8, ratio:effectiveRatio, note:`${piMatchedCount}/${piEvaluations.length} PIs tied to solution.` });
+        items.push({ section:'Career Competencies', criterion:'Critical Thinking', max:6, ratio:criticalRatio, note:`${bizTermsSet.size} concepts; ${caseAnchorHits} case anchor(s).` });
+        items.push({ section:'Career Competencies', criterion:'Communication', max:6, ratio:commRatio, note:`${effWords} effective words; ${fillerCount} filler(s).` });
+        items.push({ section:'Career Competencies', criterion: isTDM ? 'Decision Making & Collaboration' : 'Decision Making', max:6, ratio:decisionRatio, note:harmfulHits.length ? harmfulHits[0].msg : 'Evaluated options & impact.' });
+        items.push({ section:'Overall Impression', criterion:'Professionalism, poise, confidence & Q&A', max:impMax, ratio:overallRatio, note:`${qa0.note} ${qa1.note}` });
+      }
+
+      items.forEach(it => { it.score = Math.round(it.max * Math.max(0, Math.min(1, it.ratio))); });
+      let rawSum = items.reduce((s, it) => s + it.score, 0);
+      if (rawSum > hardCap) {
+        if (hardCap === 0) items.forEach(it => { it.score = 0; });
+        else {
+          const factor = hardCap / Math.max(1, rawSum);
+          let assigned = 0;
+          items.forEach(it => { it.score = Math.min(it.max, Math.floor(it.score * factor)); assigned += it.score; });
+          let rem = hardCap - assigned;
+          items.slice().sort((a, b) => (b.ratio - a.ratio) || (b.max - a.max)).forEach(it => {
+            if (rem > 0 && it.score < it.max) { it.score++; rem--; }
+          });
+        }
+      }
+
+      const totalScore = items.reduce((s, it) => s + it.score, 0);
+      items.forEach(it => { const t = getRubricTier(org, it.max ? it.score / it.max : 0); it.tier = t.label; it.tierCls = t.cls; });
+      const overallTier = getRubricTier(org, totalScore / 100);
+      const strengths = items.filter(it => it.score / it.max >= 0.65).slice(0, 3).map(it => `${it.criterion} (${it.score}/${it.max})`);
+      if (!strengths.length) strengths.push(totalScore === 0 ? 'None demonstrated — deliver a real pitch to earn points.' : 'No rubric areas reached Proficient / Meets Expectations yet.');
+      const fixes = [...flags.slice(0, 1), ...items.filter(it => it.score / it.max < 0.65).sort((a, b) => (a.score / a.max) - (b.score / b.max)).slice(0, 3).map(it => `Improve "${it.criterion}" (${it.score}/${it.max}): ${it.note}`)];
+
+      return {
+        rubricTitle, totalScore, level: overallTier.label, levelCls: overallTier.cls, flags,
+        breakdown: items.map(({ section, criterion, score, max, tier, tierCls, note }) => ({ section, criterion, score, max, tier, tierCls, note })),
+        summary: totalScore <= 15
+          ? `Scored ${totalScore}/100 (${overallTier.label}). ${flags.join(' ') || 'Insufficient relevant business content.'}`
+          : `Scored ${totalScore}/100 (${overallTier.label}). Addressed ${piMatchedCount}/${piEvaluations.length} PIs with ${bizTermsSet.size} business terms, ${numbersInSpeech.length} numeric figure(s), and ${fillerCount} filler(s).`,
+        strengths,
+        fixes: fixes.length ? fixes : ['Push further with explicit payback timing and contingency math in Q&A.'],
+        closingScript: 'To summarize, this phased 90-day plan solves the core problem within budget while tracking measurable KPIs and mitigating risk. Thank you — I welcome your questions.'
+      };
+    }
+
     async function generateCase() {
       const org = ui.caseOrg || currentUser.preferredOrg;
       const ev = EVENTS_CATALOG[org].find(e => e.code === ui.selectedEventCode) || EVENTS_CATALOG[org][0];
@@ -1972,29 +2359,33 @@
 
       let packet = await callGeminiJSON(`Generate an official 2026-2027 ${org} ${ev.type} case for ${ev.code} (${ev.name}), difficulty ${ui.caseDifficulty}${ui.caseTopic?', topic: '+ui.caseTopic:''}. JSON keys: title, situation, performanceIndicators (array of ${ev.piCount}), keywords (array of ${ev.piCount} arrays of lowercase words), followUpQuestions (array of 2).`);
       if (!packet || !packet.situation) {
+        const piPool = [
+          { pi:'Explain the nature of the business problem and stakeholder impact', primary:['problem','diagnose','margin','cac','acquisition','retention','stakeholder'], secondary:['cause','drop','4.2','31','customer','impact','revenue'] },
+          { pi:'Analyze financial & operational KPIs to support recommendations', primary:['kpi','roi','margin','revenue','cac','ltv','nps','payback','break-even','conversion'], secondary:['percent','cost','profit','budget','45000','45,000','metric','data'] },
+          { pi:'Develop an actionable target-market, pricing, and channel strategy', primary:['segment','target','channel','distribution','pricing','bundle','loyalty','campaign'], secondary:['market','social','email','dtc','retail','promotion','value','brand'] },
+          { pi:'Evaluate risks, ethics, compliance, and contingency measures', primary:['risk','ethic','ethical','contingency','mitigate','compliance','privacy','law','backup'], secondary:['transparent','trust','sustainable','competitor','churn','policy'] },
+          { pi:'Design a measurable 90-day ROI implementation timeline', primary:['90','timeline','phase','week','month','milestone','roadmap','implement'], secondary:['30','60','q1','plan','budget','track','review','target'] },
+          { pi:'Demonstrate executive communication and persuasive closing', primary:['recommend','summary','recap','conclude','closing','executive'], secondary:['thank','question','priority','action'] }
+        ].slice(0, ev.piCount);
         packet = {
           title: `${ev.name} — Strategic Growth & Margin Turnaround`,
-          situation: `NorthStar Commerce, a rapidly expanding Ontario enterprise in the ${ev.cluster} sector (${ui.caseTopic || 'consumer growth'}), posted $2.8M in annual revenue (+24% YoY) while operating margin slipped 4.2 percentage points over two quarters. Customer acquisition cost climbed 31% and repeat frequency dipped from 3.4x to 2.6x. With a $45,000 Q1 budget, leadership asks you (${ev.code} · ${ui.caseDifficulty}) to diagnose the root cause, evaluate pricing & channel trade-offs, and present a measurable 90-day turnaround plan.`,
-          performanceIndicators: [
-            'Explain the nature of the business problem and stakeholder impact',
-            'Analyze financial & operational KPIs to support recommendations',
-            'Develop an actionable target-market and channel strategy',
-            'Evaluate risks, ethics, and contingency measures',
-            'Design a measurable 90-day ROI implementation timeline',
-            'Demonstrate executive communication and persuasive closing'
-          ].slice(0, ev.piCount),
-          keywords: [['problem','diagnose','margin','cause'],['kpi','roi','margin','revenue','percent'],['strategy','market','channel','target'],['risk','ethic','contingency','mitigate'],['90','timeline','phase','plan'],['thank','recommend','summary','question']],
+          situation: `NorthStar Commerce (${ui.caseTopic || ev.cluster}) posted $2.8M in annual revenue (+24% YoY) while operating margin slipped 4.2 percentage points over two quarters. Customer acquisition cost climbed 31% and repeat frequency dipped from 3.4x to 2.6x. With a $45,000 Q1 budget, leadership asks you (${ev.code} · ${ui.caseDifficulty}) to diagnose the root cause, evaluate pricing & channel trade-offs, mitigate risks ethically, and present a measurable 90-day turnaround plan.`,
+          performanceIndicators: piPool.map(p => p.pi),
+          piMeta: piPool.map(p => ({ primary: p.primary, secondary: p.secondary })),
+          keywords: piPool.map(p => [...p.primary, ...p.secondary.slice(0, 3)]),
           followUpQuestions: [
             'How would your recommendation change if the $45,000 budget were cut in half?',
             'Which single KPI will prove success to executives after 30 days?'
           ]
         };
       }
-
       ui.activeCase = { ...packet, org, eventCode:ev.code, eventName:ev.name, cluster:ev.cluster, prepMin:ev.prepMin, presMin:ev.presMin };
       ui.casePhase = 'prep';
       ui.caseTimer = { secs: ev.prepMin * 60, running:false, id:null };
-      ui.transcriptFinal = ''; ui.transcriptInterim = ''; ui.piHits = {}; ui.qaAnswers = ['', '']; ui.scorecard = null;
+      ui.transcriptFinal = ''; ui.transcriptInterim = ''; ui.micNote = '';
+      ui.activeSpeechMs = 0; ui.speechRunStart = 0; ui.usedMic = false;
+      ui.prepChecklist = {}; ui.piHits = {}; ui.qaAnswers = ['', '']; ui.scorecard = null;
+      committedFinal = ''; sessionFinal = '';
       ui.generatingCase = false;
       render();
     }
@@ -2015,87 +2406,180 @@
       waveRaf = requestAnimationFrame(drawWave);
     }
 
-    function updateLiveMetrics() {
-      const full = (ui.transcriptFinal + ' ' + ui.transcriptInterim).trim();
-      const box = document.getElementById('liveTranscriptBox');
-      if (box) box.textContent = full || 'Click "Start Listening (Mic)" or toggle "Type Transcript"…';
-      const words = full.split(/\s+/).filter(Boolean);
-      const mins = Math.max(0.15, (Date.now() - (ui.speechStartMs || Date.now())) / 60000);
-      const wpmEl = document.getElementById('liveWpm');
-      if (wpmEl) wpmEl.textContent = Math.round(words.length / mins);
-      const fillers = (full.toLowerCase().match(/\b(um|uh|like|basically|you know)\b/g) || []).length;
-      const filEl = document.getElementById('liveFillers');
-      if (filEl) filEl.textContent = fillers;
-      (ui.activeCase?.keywords || []).forEach((kws, idx) => {
-        if (kws.some(k => full.toLowerCase().includes(k))) ui.piHits[idx] = true;
-        const chip = document.getElementById(`piChip-${idx}`);
-        if (chip && ui.piHits[idx]) chip.className = 'p-2.5 rounded-xl border text-[12px] font-medium bg-emerald-50 border-emerald-400 text-emerald-900';
-      });
-    }
-
-    async function toggleMic() {
-      if (ui.isListening) { stopAllMedia(); ui.judgeStatus = 'Ready'; render(); return; }
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        ui.manualMode = true;
-        toast('Voice API unavailable here — switched to Type Transcript mode.', 'err');
-        render(); return;
-      }
+    async function initWaveVisualizerAsync() {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobile || analyser || !navigator.mediaDevices?.getUserMedia) return;
       try {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!ui.isListening) { stopWaveAndStream(); return; }
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const src = audioCtx.createMediaStreamSource(micStream);
         analyser = audioCtx.createAnalyser(); analyser.fftSize = 64;
         src.connect(analyser); drawWave();
-      } catch (e) {
-        ui.manualMode = true;
-        toast('Mic permission blocked — use Type Transcript mode below.', 'err');
-        render(); return;
-      }
-      recognition = new SR();
-      recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-US';
-      recognition.onresult = (ev) => {
-        let interim = '';
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const t = ev.results[i][0].transcript;
-          if (ev.results[i].isFinal) ui.transcriptFinal += ' ' + t; else interim += t;
-        }
-        ui.transcriptInterim = interim;
-        updateLiveMetrics();
-      };
-      recognition.onerror = () => { ui.isListening = false; ui.judgeStatus = 'Ready'; };
-      recognition.start();
-      ui.isListening = true; ui.judgeStatus = 'Listening Live';
-      if (!ui.speechStartMs) ui.speechStartMs = Date.now();
-      render();
+      } catch (_) {}
     }
 
+    function syncQaDictButtons() {
+      [0, 1].forEach(i => {
+        const btn = document.getElementById(`qaMicBtn-${i}`);
+        if (!btn) return;
+        const on = ui.isListening && activeDictTarget === `qa-${i}`;
+        btn.textContent = on ? '■ Stop' : '● Dictate';
+        btn.className = `px-2.5 py-1 rounded-lg text-white text-[11px] font-bold ${on ? 'bg-red-600' : 'bg-emerald-600'}`;
+      });
+    }
+
+    function syncDictationInPlace() {
+      const activeNow = ui.isListening && activeDictTarget === 'present';
+      const box = document.getElementById('liveTranscriptBox');
+      if (box && document.activeElement !== box) {
+        const val = activeNow ? joinClean(committedFinal, sessionFinal) : ui.transcriptFinal;
+        if (box.value !== val) { box.value = val; box.scrollTop = box.scrollHeight; }
+      }
+      const interimBar = document.getElementById('liveInterimBar');
+      if (interimBar) interimBar.textContent = activeNow ? ui.transcriptInterim : '';
+      const statusEl = document.getElementById('micStatusText');
+      if (statusEl) statusEl.textContent = activeNow ? 'Listening live…' : (ui.micNote || ui.judgeStatus);
+      const micBtn = document.getElementById('micToggleBtn');
+      if (micBtn) {
+        micBtn.textContent = activeNow ? '■ Stop Dictating' : '● Start Dictating';
+        micBtn.className = `px-4 py-2 rounded-xl font-sans font-bold text-[12.5px] text-white ${activeNow ? 'bg-red-600' : 'bg-emerald-600'}`;
+      }
+      const icon = document.getElementById('micPulseIcon');
+      if (icon) icon.className = `w-11 h-11 rounded-full ${activeNow ? 'bg-emerald-600 animate-pulse' : 'bg-[#111827]'} text-white flex items-center justify-center font-bold`;
+      updateLiveMetrics();
+    }
+
+    function updateLiveMetrics() {
+      const full = joinClean(ui.transcriptFinal, ui.transcriptInterim);
+      const words = full.split(/\s+/).filter(Boolean);
+      const elapsedMs = ui.activeSpeechMs + (ui.speechRunStart ? Date.now() - ui.speechRunStart : 0);
+      const wpmEl = document.getElementById('liveWpm');
+      if (wpmEl) wpmEl.textContent = (elapsedMs >= 4000 && words.length >= 4) ? Math.round(words.length / (elapsedMs / 60000)) : 0;
+      const filEl = document.getElementById('liveFillers');
+      if (filEl) filEl.textContent = countFillers(full);
+      const lower = full.toLowerCase();
+      (ui.activeCase?.performanceIndicators || []).forEach((_, idx) => {
+        const meta = ui.activeCase?.piMeta?.[idx];
+        const kws = meta ? meta.primary : (ui.activeCase?.keywords?.[idx] || []);
+        const hit = (kws || []).some(k => countWholeTerm(lower, k));
+        if (hit) ui.piHits[idx] = true; else delete ui.piHits[idx];
+        const chip = document.getElementById(`piChip-${idx}`);
+        const mark = document.getElementById(`piMark-${idx}`);
+        if (chip) chip.className = `p-2.5 rounded-xl border text-[12px] font-medium ${hit ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-[#FAF9F5] border-[#E5E2DA] text-zinc-700'}`;
+        if (mark) mark.textContent = hit ? '✓' : '○';
+      });
+    }
+
+    function startRecognitionSession(target) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        shouldListen = false;
+        ui.micNote = 'Speech recognition unavailable in this browser — type directly below.';
+        toast(ui.micNote, 'err');
+        syncDictationInPlace(); syncQaDictButtons();
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        restartFailures = 0;
+        ui.isListening = true; ui.usedMic = true; ui.micNote = '';
+        if (!ui.speechRunStart) ui.speechRunStart = Date.now();
+        if (target === 'present') { syncDictationInPlace(); initWaveVisualizerAsync(); }
+        else syncQaDictButtons();
+      };
+      rec.onresult = (event) => {
+        let finals = '', interim = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const chunk = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) finals += chunk + ' ';
+          else interim += chunk;
+        }
+        sessionFinal = finals.trim();
+        ui.transcriptInterim = interim.trim();
+        if (activeDictTarget === 'present') {
+          ui.transcriptFinal = joinClean(committedFinal, sessionFinal);
+          syncDictationInPlace();
+        } else if (activeDictTarget && activeDictTarget.startsWith('qa-')) {
+          const idx = Number(activeDictTarget.split('-')[1]);
+          const merged = joinClean(committedFinal, joinClean(sessionFinal, ui.transcriptInterim));
+          ui.qaAnswers[idx] = joinClean(committedFinal, sessionFinal);
+          const qaBox = document.getElementById(`qaInput-${idx}`);
+          if (qaBox) qaBox.value = merged;
+        }
+      };
+      rec.onerror = (ev) => {
+        if (['not-allowed','service-not-allowed','audio-capture'].includes(ev.error)) {
+          ui.micNote = ev.error === 'audio-capture' ? 'No mic found — type manually.' : 'Mic blocked — allow access or type manually.';
+          toast(ui.micNote, 'err');
+          stopAllMedia(true);
+        } else if (ev.error === 'network') {
+          restartFailures++;
+          ui.micNote = 'Network hiccup during dictation…';
+        }
+      };
+      rec.onend = () => {
+        committedFinal = joinClean(committedFinal, sessionFinal);
+        sessionFinal = '';
+        if (shouldListen && restartFailures < 5) {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => { if (shouldListen) startRecognitionSession(activeDictTarget || target); }, 80);
+        } else {
+          ui.isListening = false;
+          if (ui.speechRunStart) { ui.activeSpeechMs += Math.max(0, Date.now() - ui.speechRunStart); ui.speechRunStart = 0; }
+          stopWaveAndStream();
+          if (target === 'present') syncDictationInPlace(); else syncQaDictButtons();
+        }
+      };
+      recognition = rec;
+      try {
+        rec.start();
+      } catch (_) {
+        shouldListen = false; ui.isListening = false;
+        ui.micNote = 'Could not start dictation — try clicking again or type manually.';
+        syncDictationInPlace(); syncQaDictButtons();
+      }
+    }
+
+    function toggleDictation(target = 'present') {
+      if (ui.isListening && activeDictTarget === target) { stopAllMedia(true); return; }
+      if (ui.isListening) stopAllMedia(true);
+      activeDictTarget = target;
+      if (target === 'present') committedFinal = document.getElementById('liveTranscriptBox')?.value || ui.transcriptFinal || '';
+      else committedFinal = document.getElementById(`qaInput-${target.split('-')[1]}`)?.value || ui.qaAnswers[Number(target.split('-')[1])] || '';
+      sessionFinal = ''; ui.transcriptInterim = ''; shouldListen = true;
+      startRecognitionSession(target);
+    }
+
+    function toggleMic() { toggleDictation('present'); }
+
     async function evaluateCase() {
-      stopAllMedia();
+      stopAllMedia(true);
       if (ui.caseTimer.id) { clearInterval(ui.caseTimer.id); ui.caseTimer.id = null; }
       ui.casePhase = 'grading'; ui.judgeStatus = 'Evaluating'; render();
 
-      const full = (ui.transcriptFinal + ' ' + ui.transcriptInterim).trim();
-      const words = full.split(/\s+/).filter(Boolean).length;
-      const hits = Object.keys(ui.piHits).length;
-      const fillers = (full.toLowerCase().match(/\b(um|uh|like|basically|you know)\b/g) || []).length;
-
-      let sc = await callGeminiJSON(`Grade ${ui.activeCase.org} ${ui.activeCase.eventCode}. Transcript: "${full}". Q&A: ${ui.qaAnswers.join(' | ')}. JSON: { totalScore, level, summary, strengths: [3], fixes: [3], closingScript }`);
-      if (!sc || typeof sc.totalScore !== 'number') {
-        const base = Math.min(96, Math.max(60, 64 + hits * 6 + (words > 60 ? 8 : 0) - Math.min(8, fillers)));
-        sc = {
-          totalScore: base,
-          level: base >= 85 ? 'Exemplary' : base >= 75 ? 'Meets Expectations' : 'Developing',
-          summary: `Well-structured ${ui.activeCase.eventCode} pitch. You addressed ${hits}/${ui.activeCase.performanceIndicators.length} Performance Indicators (${words} words, ${fillers} fillers).`,
-          strengths: ['Clear executive framing and structure', 'Direct tie-back to the core business dilemma', 'Logical 90-day implementation focus'],
-          fixes: ['Quantify expected ROI and payback window', 'Reduce filler words between transitions', 'Proactively mitigate budget risk in Q&A'],
-          closingScript: 'To recap, this phased 90-day strategy protects gross margin while accelerating retention — I welcome your questions.'
-        };
+      const full = joinClean(ui.transcriptFinal, ui.transcriptInterim);
+      let sc = null;
+      if (GEMINI_API_KEY) {
+        sc = await callGeminiJSON(`Strictly grade this ${ui.activeCase.org} ${ui.activeCase.eventCode} pitch on the official 2026-27 100-point rubric. Give 0-20 for gibberish, off-topic, trolling, spam, or harmful advice — NO minimum score floor. Transcript: "${full}". Q&A: ${ui.qaAnswers.join(' | ')}. Return JSON matching { rubricTitle, totalScore, level, flags, breakdown:[{section,criterion,score,max,tier,note}], summary, strengths, fixes, closingScript }.`);
+      }
+      if (!sc || typeof sc.totalScore !== 'number' || !Array.isArray(sc.breakdown)) {
+        sc = scorePresentationLocal(ui.activeCase, full, ui.qaAnswers, { usedMic: ui.usedMic, activeSpeechMs: ui.activeSpeechMs });
       }
       ui.scorecard = sc;
       ui.casePhase = 'scorecard';
-      state.savedCases.unshift({ id:'cs-'+Date.now(), eventCode:ui.activeCase.eventCode, eventName:ui.activeCase.eventName, org:ui.activeCase.org, totalScore:sc.totalScore, level:sc.level, ts:Date.now() });
-      logActivity(`AI Judge: ${ui.activeCase.eventCode} (${sc.totalScore}/100)`);
+      state.savedCases.unshift({
+        id:'cs-'+Date.now(), eventCode:ui.activeCase.eventCode, eventName:ui.activeCase.eventName,
+        org:ui.activeCase.org, totalScore:sc.totalScore, level:sc.level, rubricTitle:sc.rubricTitle,
+        breakdown:sc.breakdown, flags:sc.flags, summary:sc.summary, strengths:sc.strengths, fixes:sc.fixes,
+        closingScript:sc.closingScript, levelCls:sc.levelCls, ts:Date.now()
+      });
+      logActivity(`Judge: ${ui.activeCase.eventCode} (${sc.totalScore}/100 · ${sc.level})`);
       saveData(); render();
     }
 
@@ -2130,9 +2614,13 @@
     async function handleAuthSubmit(e) {
       e.preventDefault();
       ui.authError = '';
-      const email = (document.getElementById('authEmail')?.value || '').trim().toLowerCase();
-      const pass = document.getElementById('authPass')?.value || '';
-      const name = (document.getElementById('authName')?.value || '').trim() || (email.split('@')[0] || 'Student');
+      const rawName = document.getElementById('authName')?.value ?? ui.authName;
+      const rawEmail = document.getElementById('authEmail')?.value ?? ui.authEmail;
+      const rawPass = document.getElementById('authPass')?.value ?? ui.authPass;
+      ui.authName = rawName; ui.authEmail = rawEmail; ui.authPass = rawPass;
+      const email = rawEmail.trim().toLowerCase();
+      const pass = rawPass;
+      const name = rawName.trim() || (email.split('@')[0] || 'Student');
 
       if (!email || !email.includes('@')) { ui.authError = 'Please enter a valid email address.'; render(); return; }
       if (pass.length < 6) { ui.authError = 'Password must be at least 6 characters.'; render(); return; }
@@ -2165,6 +2653,7 @@
           }
         }
         ui.caseOrg = currentUser.preferredOrg;
+        ui.authName = ''; ui.authEmail = ''; ui.authPass = ''; ui.authShowPass = false;
         saveData();
         toast(`Welcome to CaseReady, ${currentUser.name.split(' ')[0]}!`, 'ok');
       } catch (err) {
@@ -2181,6 +2670,7 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       currentUser = null;
       state = emptyData();
+      ui.authName = ''; ui.authEmail = ''; ui.authPass = ''; ui.authShowPass = false; ui.authError = '';
       closeHamburger(); closeModal(); render();
       toast('Signed out of CaseReady.');
     }
@@ -2217,10 +2707,31 @@
 
       // Landing Gate
       if (act === 'scroll-features') { document.getElementById('featuresSection')?.scrollIntoView({ behavior:'smooth' }); return; }
+      if (act === 'landing-auth-tab' || act === 'set-auth-tab' || act === 'set-auth-org' || act === 'set-feature-tab') {
+        const nm = document.getElementById('authName'); if (nm) ui.authName = nm.value;
+        const em = document.getElementById('authEmail'); if (em) ui.authEmail = em.value;
+        const pw = document.getElementById('authPass'); if (pw) ui.authPass = pw.value;
+      }
       if (act === 'landing-auth-tab') { ui.authTab = target.dataset.tab; ui.authError = ''; render(); document.getElementById('authCard')?.scrollIntoView({ behavior:'smooth' }); return; }
       if (act === 'set-auth-tab') { ui.authTab = target.dataset.tab; ui.authError = ''; render(); return; }
       if (act === 'set-auth-org') { ui.authOrg = target.dataset.org; render(); return; }
-      if (act === 'toggle-pass') { ui.authShowPass = !ui.authShowPass; render(); return; }
+      if (act === 'toggle-pass') {
+        ui.authShowPass = !ui.authShowPass;
+        const passEl = document.getElementById('authPass');
+        if (passEl) {
+          const s = passEl.selectionStart, end = passEl.selectionEnd;
+          passEl.type = ui.authShowPass ? 'text' : 'password';
+          passEl.focus();
+          try { if (s !== null && end !== null) passEl.setSelectionRange(s, end); } catch (_) {}
+        }
+        const btn = document.getElementById('togglePassBtn');
+        if (btn) {
+          btn.textContent = ui.authShowPass ? 'Hide' : 'Show';
+          btn.setAttribute('aria-pressed', String(ui.authShowPass));
+          btn.setAttribute('aria-label', ui.authShowPass ? 'Hide password' : 'Show password');
+        }
+        return;
+      }
       if (act === 'set-feature-tab') { ui.featureTab = target.dataset.tab; render(); return; }
 
       // Account / Settings
@@ -2455,8 +2966,19 @@
         ui.casePhase = 'present'; render(); return;
       }
       if (act === 'toggle-mic') { toggleMic(); return; }
-      if (act === 'toggle-manual-mode') { ui.manualMode = !ui.manualMode; render(); return; }
-      if (act === 'case-to-qa') { stopAllMedia(); ui.casePhase = 'qa'; render(); return; }
+      if (act === 'toggle-qa-mic') { toggleDictation(`qa-${target.dataset.idx}`); return; }
+      if (act === 'clear-transcript') {
+        stopAllMedia(false); committedFinal = ''; sessionFinal = ''; ui.transcriptFinal = ''; ui.transcriptInterim = '';
+        ui.piHits = {}; ui.activeSpeechMs = 0; ui.speechRunStart = 0; ui.usedMic = false; ui.micNote = '';
+        const box = document.getElementById('liveTranscriptBox'); if (box) box.value = '';
+        syncDictationInPlace(); return;
+      }
+      if (act === 'view-saved-case') {
+        const sc = state.savedCases.find(x => x.id === target.dataset.id);
+        if (sc) { ui.scorecard = sc; ui.casePhase = 'scorecard'; render(); }
+        return;
+      }
+      if (act === 'case-to-qa') { stopAllMedia(true); ui.casePhase = 'qa'; render(); return; }
       if (act === 'evaluate-case') { evaluateCase(); return; }
       if (act === 'speak-text') {
         if (!state.ttsEnabled) return;
@@ -2504,8 +3026,8 @@
           if (t.completed) { logActivity(`Completed: ${t.title}`); toast(`Checked off "${t.title}"`, 'ok'); }
           saveData(); render();
         }
-      } else if (el.dataset.action === 'toggle-pi-hit') {
-        if (el.checked) ui.piHits[el.dataset.idx] = true; else delete ui.piHits[el.dataset.idx];
+      } else if (el.dataset.action === 'toggle-prep-check') {
+        if (el.checked) ui.prepChecklist[el.dataset.idx] = true; else delete ui.prepChecklist[el.dataset.idx];
       } else if (el.id === 'wizCatSelect') { ui.wizCategory = el.value; render(); }
       else if (el.id === 'wizDateInput') { ui.wizDate = el.value; }
       else if (el.id === 'practiceAreaSelect') {
@@ -2516,12 +3038,18 @@
 
     document.addEventListener('input', (e) => {
       const el = e.target;
-      if (el.id === 'wizSearchInput') { ui.wizSearch = el.value; }
-      else if (el.id === 'caseSearchInput') { ui.caseEventSearch = el.value; }
+      if (el.id === 'authName') { ui.authName = el.value; }
+      else if (el.id === 'authEmail') { ui.authEmail = el.value; }
+      else if (el.id === 'authPass') { ui.authPass = el.value; }
+      else if (el.id === 'wizSearchInput') { ui.wizSearch = el.value; }
       else if (el.id === 'caseTopicInput') { ui.caseTopic = el.value; }
       else if (el.id === 'caseNotesArea') { ui.caseNotes[ui.notesTab] = el.value; }
-      else if (el.id === 'manualTranscriptInput') { ui.transcriptFinal = el.value; updateLiveMetrics(); }
-      else if (el.classList.contains('qa-input')) { ui.qaAnswers[Number(el.dataset.qaIdx)] = el.value; }
+      else if (el.id === 'liveTranscriptBox') { committedFinal = el.value; sessionFinal = ''; ui.transcriptFinal = el.value; updateLiveMetrics(); }
+      else if (el.classList.contains('qa-input')) {
+        const idx = Number(el.dataset.qaIdx);
+        ui.qaAnswers[idx] = el.value;
+        if (activeDictTarget === `qa-${idx}`) { committedFinal = el.value; sessionFinal = ''; }
+      }
     });
 
     document.addEventListener('submit', (e) => {
