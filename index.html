@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CaseReady — DECA &amp; FBLC Competition Prep</title>
+  <title>CaseStudy — DECA &amp; FBLC Competition Prep</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -150,7 +150,7 @@
         </svg>
       </div>
       <div class="leading-tight">
-        <div class="font-heading font-extrabold text-[17px] tracking-tight">CaseReady</div>
+        <div class="font-heading font-extrabold text-[17px] tracking-tight">CaseStudy</div>
         <div id="hdrOrgSubtitle" class="font-mono-ui text-[9px] tracking-[0.14em] uppercase text-zinc-500 hidden sm:block">DECA PREP</div>
       </div>
     </button>
@@ -241,12 +241,12 @@
     /* ===================================================================
        1. CONSTANTS, FIREBASE (SAFE FALLBACK) & OFFICIAL EVENT CATALOG
        =================================================================== */
-    const STORAGE_KEY = 'caseready_state_v1';
-    const USERS_KEY = 'caseready_users_v1';
+    const STORAGE_KEY = 'casestudy_state_v1';
+    const USERS_KEY = 'casestudy_users_v1';
     const TODAY_ISO = '2026-12-17';
     const GEMINI_API_KEY = '';
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'caseready-default';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'casestudy-default';
     let auth = null, db = null, fbAvailable = false;
     try {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
@@ -620,7 +620,7 @@
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
           try {
-            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'caseready_data', 'state');
+            const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'casestudy_data', 'state');
             await setDoc(ref, { profile: currentUser, data: state, updatedAt: Date.now() }, { merge: true });
           } catch (err) { console.warn('Cloud sync deferred:', err?.message || err); }
         }, 400);
@@ -630,7 +630,7 @@
     async function loadCloudData(uid) {
       if (fbAvailable && db && auth?.currentUser) {
         try {
-          const ref = doc(db, 'artifacts', appId, 'users', uid, 'caseready_data', 'state');
+          const ref = doc(db, 'artifacts', appId, 'users', uid, 'casestudy_data', 'state');
           const snap = await getDoc(ref);
           if (snap.exists()) {
             const d = snap.data();
@@ -796,7 +796,7 @@
         const blob = new Blob([JSON.stringify({ user: currentUser, state }, null, 2)], { type:'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url; a.download = `caseready-${currentUser?.preferredOrg || 'DECA'}-${TODAY_ISO}.json`;
+        a.href = url; a.download = `casestudy-${currentUser?.preferredOrg || 'DECA'}-${TODAY_ISO}.json`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
         toast('Progress exported as JSON!', 'ok');
       } catch (e) { toast('Could not export JSON.', 'err'); }
@@ -822,7 +822,7 @@
         calendar: {
           eyebrow: '03 · USER-DEPENDENT STUDY PLAN',
           title: 'Personalized Competition Roadmap',
-          desc: 'Tell us when your competition is, your official event, and your goal. CaseReady builds a day-by-day monthly Calendar pairing Instructional Areas with AI cases and mock exams — synced live to your Day Streak.',
+          desc: 'Tell us when your competition is, your official event, and your goal. CaseStudy builds a day-by-day monthly Calendar pairing Instructional Areas with AI cases and mock exams — synced live to your Day Streak.',
           pills: ['3-Step Wizard', 'Month / Week Toggle', 'Custom Tasks', 'Live Streak']
         },
         analytics: {
@@ -846,7 +846,7 @@
                 </svg>
               </div>
               <div class="leading-tight">
-                <div class="font-heading font-extrabold text-[20px]">CaseReady</div>
+                <div class="font-heading font-extrabold text-[20px]">CaseStudy</div>
                 <div class="font-mono-ui text-[9.5px] tracking-[0.14em] uppercase text-zinc-500">DECA &amp; FBLC PREP</div>
               </div>
             </div>
@@ -950,7 +950,7 @@
                 ` : ''}
 
                 <button type="submit" ${ui.authBusy?'disabled':''} class="w-full py-3 rounded-xl bg-[#111827] hover:bg-zinc-800 text-[#FCE98A] font-bold text-[14px] transition shadow-md disabled:opacity-60">
-                  ${ui.authBusy ? 'Please wait…' : (ui.authTab === 'signup' ? 'Create Account' : 'Log In to CaseReady')}
+                  ${ui.authBusy ? 'Please wait…' : (ui.authTab === 'signup' ? 'Create Account' : 'Log In to CaseStudy')}
                 </button>
               </form>
 
@@ -963,7 +963,7 @@
           <!-- Interactive Feature Preview Tabs -->
           <section id="featuresSection" class="max-w-7xl mx-auto px-4 lg:px-8 pb-16">
             <div class="text-center max-w-2xl mx-auto mb-7">
-              <span class="eyebrow mb-2">INSIDE CASEREADY</span>
+              <span class="eyebrow mb-2">INSIDE CASESTUDY</span>
               <h2 class="font-heading font-extrabold text-[30px]">Preview the competition toolkit.</h2>
             </div>
 
@@ -986,7 +986,7 @@
           <footer class="max-w-7xl mx-auto px-4 lg:px-8 pb-12">
             <div class="cr-card p-8 bg-[#111827] text-white flex flex-wrap items-center justify-between gap-4">
               <div>
-                <span class="eyebrow text-[#FCE98A] mb-1">CASEREADY · 2026–2027</span>
+                <span class="eyebrow text-[#FCE98A] mb-1">CASESTUDY · 2026–2027</span>
                 <h2 class="font-heading font-extrabold text-[24px]">Ready to earn glass this season?</h2>
               </div>
               <button type="button" data-action="landing-auth-tab" data-tab="signup" class="px-6 py-3 rounded-xl bg-[#FCE98A] text-[#111827] font-bold text-[14px] hover:bg-[#F5D547]">Get Started Free ↑</button>
@@ -1645,7 +1645,7 @@
             <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
                 <span class="eyebrow">OFFICIAL ${org} 2026–27 RUBRIC STUDIO + FAST DICTATION JUDGE</span>
-                <h1 class="font-heading font-extrabold text-[30px]">CaseReady Studio</h1>
+                <h1 class="font-heading font-extrabold text-[30px]">CaseStudy Studio</h1>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" data-action="case-phase" data-phase="history" class="px-3.5 py-1.5 rounded-xl border border-[#E5E2DA] bg-white text-[12.5px] font-semibold">History (${state.savedCases.length})</button>
@@ -2655,7 +2655,7 @@
         ui.caseOrg = currentUser.preferredOrg;
         ui.authName = ''; ui.authEmail = ''; ui.authPass = ''; ui.authShowPass = false;
         saveData();
-        toast(`Welcome to CaseReady, ${currentUser.name.split(' ')[0]}!`, 'ok');
+        toast(`Welcome to CaseStudy, ${currentUser.name.split(' ')[0]}!`, 'ok');
       } catch (err) {
         ui.authError = (err?.message || 'Authentication failed.').replace('Firebase: ', '');
       } finally {
@@ -2672,7 +2672,7 @@
       state = emptyData();
       ui.authName = ''; ui.authEmail = ''; ui.authPass = ''; ui.authShowPass = false; ui.authError = '';
       closeHamburger(); closeModal(); render();
-      toast('Signed out of CaseReady.');
+      toast('Signed out of CaseStudy.');
     }
 
     /* ===================================================================
@@ -3106,7 +3106,7 @@
           render();
         }
       } catch (err) {
-        console.error('CaseReady init error:', err);
+        console.error('CaseStudy init error:', err);
         render();
       }
     }
