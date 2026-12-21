@@ -375,124 +375,458 @@
     ];
 
     /* ===================================================================
-       2. 1,500+ UNIQUE QUESTION BANK (125 UNIQUE QS PER CLUSTER)
+       2. 10,800 UNIQUE QUESTION BANK (900 PER CLUSTER · 50 PER AREA)
        =================================================================== */
-    const CONCEPT_SEEDS = [
-      { area:'Channel Management', pi:'CM:001', q:'Distributing exclusively through one luxury boutique per city exemplifies:', opts:['Exclusive distribution','Intensive distribution','Selective distribution','Reverse logistics'], a:0, exp:'Exclusive distribution restricts availability to one intermediary per territory to preserve brand prestige.' },
-      { area:'Channel Management', pi:'CM:003', q:'Selling direct-to-consumer online while supplying national retail chains most commonly creates:', opts:['Channel conflict','Zero logistics cost','Monopoly pricing','Inventory elimination'], a:0, exp:'DTC sales can undercut retail partners unless pricing and territory rules align.' },
-      { area:'Market Planning', pi:'MP:001', q:'Dividing consumers by lifestyle, attitudes, values, and personality is:', opts:['Psychographic segmentation','Demographic segmentation','Geographic segmentation','Firmographic segmentation'], a:0, exp:'Psychographics segment buyers by psychological traits rather than age or location.' },
-      { area:'Market Planning', pi:'MP:006', q:'In SWOT analysis, a new government grant subsidizing eco-packaging is an:', opts:['External Opportunity','Internal Strength','Internal Weakness','External Threat'], a:0, exp:'Favorable external trends and grants are opportunities.' },
-      { area:'Pricing', pi:'PI:001', q:'Launching an innovative product at a high initial price to capture early-adopter margins is:', opts:['Price skimming','Penetration pricing','Odd-even pricing','Loss-leader pricing'], a:0, exp:'Price skimming maximizes margin from innovators before broadening reach.' },
-      { area:'Pricing', pi:'PI:005', q:'When a small price increase triggers a large drop in quantity demanded, demand is:', opts:['Elastic','Inelastic','Perfectly fixed','Unit neutral'], a:0, exp:'Elastic demand means buyers are highly price-sensitive (|Ed| > 1).' },
-      { area:'Product/Service Management', pi:'PM:002', q:'During which Product Life Cycle stage do sales typically peak and price rivalry intensify?', opts:['Maturity','Introduction','Growth','Pre-launch'], a:0, exp:'Maturity brings market saturation, forcing differentiation and efficiency.' },
-      { area:'Promotion', pi:'PR:001', q:'Earned, unpaid media coverage gained through press releases and sponsorships is:', opts:['Public relations','Personal selling','Sales promotion','Direct mail'], a:0, exp:'PR builds third-party credibility via earned media.' },
-      { area:'Selling', pi:'SE:004', q:'The best first step when a B2B prospect raises a price objection is to:', opts:['Acknowledge and ask clarifying questions','Immediately slash price 40%','Dismiss the prospect','Criticize competitors'], a:0, exp:'Effective objection handling uncovers underlying value concerns first.' },
-      { area:'Customer Relations', pi:'CR:001', q:'Net Promoter Score (NPS) equals % Promoters (9–10) minus %:', opts:['Detractors (0–6)','Passives (7–8)','New leads','Churn rate'], a:0, exp:'NPS = % Promoters − % Detractors.' },
-      { area:'Communications', pi:'CO:002', q:'Active listening during a stakeholder meeting requires:', opts:['Paraphrasing key points and asking clarifying questions','Checking email notifications','Interrupting with a pitch','Ignoring body language'], a:0, exp:'Paraphrasing confirms shared understanding and builds trust.' },
-      { area:'Emotional Intelligence', pi:'EI:001', q:'Remaining calm and composed during a heated client objection demonstrates:', opts:['Self-regulation','Groupthink','Avoidance','Micromanagement'], a:0, exp:'Self-regulation manages impulses under stress.' },
-      { area:'Business Law', pi:'BL:001', q:'Which element is mandatory for a contract to be legally enforceable?', opts:['Mutual consideration exchanged','Gold notary seal','Minimum $1,000 value','Printed letterhead'], a:0, exp:'Valid contracts require offer, acceptance, consideration, capacity, and legality.' },
-      { area:'Business Law', pi:'BL:005', q:'Which IP protection covers a startup’s distinctive brand logo and slogan?', opts:['Trademark','Patent','Trade secret','Leasehold'], a:0, exp:'Trademarks identify and distinguish the source of goods or services.' },
-      { area:'Economics', pi:'EC:001', q:'The value of the next best alternative sacrificed when making a decision is:', opts:['Opportunity cost','Sunk cost','Fixed overhead','Marginal utility'], a:0, exp:'Opportunity cost measures true economic trade-offs.' },
-      { area:'Economics', pi:'EC:003', q:'A market dominated by a few large interdependent firms with high entry barriers is an:', opts:['Oligopoly','Perfect competition','Monopoly','Monopsony'], a:0, exp:'Oligopolies feature strategic rivalry among dominant firms.' },
-      { area:'Risk Management', pi:'RM:001', q:'Purchasing commercial property fire insurance represents:', opts:['Risk transfer','Risk avoidance','Risk retention','Risk ignorance'], a:0, exp:'Insurance shifts financial loss exposure to a third party.' },
-      { area:'Financial Analysis', pi:'FI:001', q:'Which financial statement reports assets, liabilities, and equity at a specific date?', opts:['Balance sheet','Income statement','Cash flow statement','Sales forecast'], a:0, exp:'Assets = Liabilities + Equity as of a snapshot date.' },
-      { area:'Financial Analysis', pi:'FI:004', q:'Which liquidity ratio excludes inventory to measure immediate solvency?', opts:['Quick (Acid-Test) ratio','Current ratio','Debt-to-equity','Gross margin'], a:0, exp:'Quick Ratio = (Current Assets − Inventory) ÷ Current Liabilities.' },
-      { area:'Financial Analysis', pi:'FI:008', q:'A project with a positive Net Present Value (NPV) at the firm’s cost of capital:', opts:['Creates value above the required return','Destroys shareholder value','Has zero cash inflows','Must be rejected'], a:0, exp:'Positive NPV means discounted inflows exceed the investment cost.' },
-      { area:'Operations', pi:'OP:001', q:'Just-in-Time (JIT) inventory systems primarily aim to:', opts:['Minimize holding costs by receiving stock as needed','Maximize warehouse footprint','Double safety buffers','Eliminate suppliers'], a:0, exp:'JIT lowers storage overhead via synchronized deliveries.' },
-      { area:'Human Resources Management', pi:'HR:001', q:'Structured behavioral interviews improve hiring accuracy because they:', opts:['Score all candidates on identical job-related competencies','Ask random trivia','Skip reference checks','Last under 3 minutes'], a:0, exp:'Standardization lowers bias and raises predictive validity.' },
-      { area:'Strategic Management', pi:'SM:001', q:'The Triple Bottom Line evaluates organizational success across:', opts:['People, Planet, and Profit','Speed, Size, and Secrecy','Debt, Cash, and Ads','Local, Global, and Tax'], a:0, exp:'Integrates social, environmental, and financial performance.' },
-      { area:'Information Management', pi:'NF:001', q:'Which control best defends cloud accounts against credential-stuffing attacks?', opts:['Multi-factor authentication (MFA)','Shared passwords','Sticky notes','Public Wi-Fi'], a:0, exp:'MFA adds a second verification factor beyond the password.' },
-      { area:'Entrepreneurship', pi:'EN:001', q:'The primary goal of a Minimum Viable Product (MVP) is to:', opts:['Validate customer demand quickly with minimal capital','Spend all funding first','Avoid user feedback','Delay launch 3 years'], a:0, exp:'MVPs test critical assumptions fast using real users.' }
-    ];
+    const CLUSTER_PROFILES = {
+      'DECA|Marketing': { org:'DECA', tag:'D-MKT', biz:'a multi-channel apparel retailer', unit:'jacket', sku:'seasonal outerwear line', role:'brand manager', channel:'DTC e-commerce and flagship stores', cust:'Gen Z shoppers', metric:'conversion rate' },
+      'DECA|Business Management & Administration': { org:'DECA', tag:'D-BMA', biz:'a mid-sized commercial services firm', unit:'service contract', sku:'facilities support package', role:'operations director', channel:'regional branch offices', cust:'enterprise accounts', metric:'service-level attainment' },
+      'DECA|Finance': { org:'DECA', tag:'D-FIN', biz:'an asset management and lending firm', unit:'advisory portfolio', sku:'SME working-capital facility', role:'financial analyst', channel:'institutional desk and online portal', cust:'corporate borrowers', metric:'net yield' },
+      'DECA|Hospitality & Tourism': { org:'DECA', tag:'D-HT', biz:'a lakeside boutique resort group', unit:'suite booking', sku:'weekend wellness package', role:'general manager', channel:'direct booking engine and OTAs', cust:'leisure travelers', metric:'RevPAR' },
+      'DECA|Entrepreneurship': { org:'DECA', tag:'D-ENT', biz:'a seed-stage clean-tech startup', unit:'pilot kit', sku:'smart energy sensor bundle', role:'co-founder', channel:'founder-led pilots and online pre-orders', cust:'early adopters', metric:'monthly recurring revenue' },
+      'DECA|Personal Financial Literacy': { org:'DECA', tag:'D-PFL', biz:'a household financial coaching practice', unit:'budget plan', sku:'student savings starter kit', role:'personal finance coach', channel:'credit union workshops and mobile app', cust:'young adults', metric:'savings rate' },
+      'FBLC|Marketing': { org:'FBLC', tag:'F-MKT', biz:'a Canadian specialty coffee roaster', unit:'gift box', sku:'cold-brew subscription pack', role:'marketing strategist', channel:'grocery partners and social commerce', cust:'urban commuters', metric:'repeat purchase rate' },
+      'FBLC|Business Management': { org:'FBLC', tag:'F-BM', biz:'a national logistics and fulfillment company', unit:'freight pallet', sku:'same-day parcel tier', role:'branch manager', channel:'regional hubs and partner carriers', cust:'wholesale shippers', metric:'on-time delivery rate' },
+      'FBLC|Finance & Accounting': { org:'FBLC', tag:'F-FA', biz:'a regional CPA and audit practice', unit:'audit engagement', sku:'cloud bookkeeping retainer', role:'senior controller', channel:'client advisory portal and local offices', cust:'mid-market CFOs', metric:'operating margin' },
+      'FBLC|Entrepreneurship': { org:'FBLC', tag:'F-ENT', biz:'a campus-launched food-tech venture', unit:'meal crate', sku:'zero-waste pantry kit', role:'venture founder', channel:'farmers markets and DTC delivery', cust:'local families', metric:'unit contribution margin' },
+      'FBLC|Hospitality & Event Management': { org:'FBLC', tag:'F-HEM', biz:'a downtown conference and banquet venue', unit:'delegate pass', sku:'annual summit catering tier', role:'event producer', channel:'corporate RFP desk and event platforms', cust:'association planners', metric:'seat occupancy' },
+      'FBLC|Information Technology & Digital': { org:'FBLC', tag:'F-ITD', biz:'a Waterloo B2B SaaS security platform', unit:'seat license', sku:'automated compliance suite', role:'product manager', channel:'self-serve cloud marketplace and inside sales', cust:'IT directors', metric:'net revenue retention' }
+    };
 
-    const CONTEXTS = [
-      'a Waterloo B2B SaaS startup','a Toronto boutique hotel','a regional craft coffee chain',
-      'an Ontario apparel e-commerce brand','a fintech campus accelerator','a national logistics carrier',
-      'a sustainable packaging supplier','a suburban fitness studio','a downtown coworking hub',
-      'a seasonal eco-tourism resort','a mid-sized accounting practice','a specialty pet-care retailer'
-    ];
+    // 10 genuinely distinct concepts for EVERY single one of the 18 instructional areas (180 total)
+    const AREA_CONCEPTS = {
+      'Business Law': [
+        { pi:'BL:001', q:'Which element is legally required to form an enforceable contract?', opts:['Mutual consideration exchanged','Notarized gold seal','Written letterhead','Minimum $1,000 value'], exp:'Enforceable contracts require offer, acceptance, consideration, legal capacity, and lawful purpose.' },
+        { pi:'BL:003', q:'Which intellectual property right protects a company’s distinctive brand logo and slogan?', opts:['Trademark','Utility patent','Trade secret','Commercial lease'], exp:'Trademarks identify and distinguish the commercial source of goods or services.' },
+        { pi:'BL:004', q:'Advertising a deeply discounted item with almost no stock to push buyers into a pricier model is:', opts:['Bait-and-switch','Exclusive dealing','Comparative pricing','Tie-in bundling'], exp:'Bait-and-switch lures consumers with an unavailable offer to steer them toward higher-margin goods.' },
+        { pi:'BL:006', q:'A creator posts a sponsored review without disclosing payment. Which legal standard is violated?', opts:['Material connection disclosure rules','Strict product liability','Statute of Frauds','Force majeure'], exp:'Paid endorsements must clearly disclose material connections so consumers are not misled.' },
+        { pi:'BL:008', q:'Two rival companies secretly agreeing to charge identical prices is an example of:', opts:['Horizontal price-fixing','Vertical integration','Fair-use licensing','Franchise disclosure'], exp:'Colluding with competitors to set prices violates antitrust/competition law.' },
+        { pi:'BL:010', q:'What does a corporate director’s fiduciary duty of loyalty legally require?', opts:['Putting the corporation’s interests ahead of personal gain','Guaranteeing positive quarterly returns','Eliminating all operational debt','Approving every shareholder proposal'], exp:'Fiduciary duty prohibits self-dealing and undisclosed conflicts of interest.' },
+        { pi:'BL:012', q:'A clause that excuses contract non-performance during extreme events like earthquakes is:', opts:['Force majeure','Non-compete','Liquidated damages','Right of first refusal'], exp:'Force majeure addresses unforeseeable extraordinary events outside either party’s control.' },
+        { pi:'BL:014', q:'Under privacy rules requiring opt-in consent before emailing promotional offers, sending unsolicited bulk ads violates:', opts:['Anti-spam / consent law','Patent prosecution rules','Copyright fair dealing','Zoning bylaws'], exp:'Modern privacy and anti-spam laws require express or documented implied consent for commercial messages.' },
+        { pi:'BL:016', q:'An employer being held legally responsible for a negligent act committed by staff while on duty reflects:', opts:['Vicarious liability','Promissory estoppel','Caveat emptor','Arbitration privilege'], exp:'Under respondeat superior / vicarious liability, employers answer for torts within the scope of employment.' },
+        { pi:'BL:018', q:'Which business structure separates legal liability so owners’ personal assets are shielded from ordinary business debts?', opts:['Corporation / LLC','General partnership','Sole proprietorship','Unincorporated syndicate'], exp:'Corporations and LLCs provide limited liability separating personal assets from ordinary business debts.' }
+      ],
+      'Channel Management': [
+        { pi:'CM:001', q:'Restricting distribution to one upscale partner per territory to protect brand prestige is:', opts:['Exclusive distribution','Intensive distribution','Selective distribution','Drop-shipping'], exp:'Exclusive distribution limits outlets per region to sustain luxury positioning and partner commitment.' },
+        { pi:'CM:002', q:'Stocking low-cost impulse items in every convenience store and vending machine uses:', opts:['Intensive distribution','Exclusive distribution','Reverse logistics','Direct franchising'], exp:'Intensive distribution maximizes market exposure for frequently purchased convenience goods.' },
+        { pi:'CM:003', q:'Launching an online DTC store at prices lower than retail partners charge most commonly triggers:', opts:['Channel conflict','Zero fulfillment cost','Natural monopoly','Safety-stock elimination'], exp:'Vertical channel conflict occurs when suppliers compete directly with their intermediaries.' },
+        { pi:'CM:005', q:'Managing product returns, recycling, refurbishment, and warranty repairs flows through:', opts:['Reverse logistics','Forward cross-docking','Intensive warehousing','Push promotion'], exp:'Reverse logistics handles goods moving backward from customers to recover value or dispose safely.' },
+        { pi:'CM:007', q:'Unloading incoming pallets directly onto outbound trucks with minimal warehouse storage is:', opts:['Cross-docking','Consignment','Dual distribution','Exclusive dealing'], exp:'Cross-docking cuts holding time and warehouse space by synchronizing inbound and outbound loads.' },
+        { pi:'CM:009', q:'Offering trade allowances to retailers so they aggressively display a new SKU reflects a:', opts:['Push strategy','Pull strategy','Skimming strategy','Disintermediation'], exp:'Push strategies incentivize intermediaries to stock and promote goods downstream.' },
+        { pi:'CM:011', q:'Removing wholesalers to sell directly from producer to end user is called:', opts:['Disintermediation','Vertical conflict','Selective bundling','Break-bulk handling'], exp:'Disintermediation cuts middlemen out of the value chain to capture margin and direct customer data.' },
+        { pi:'CM:013', q:'Requiring a retailer to hold goods and pay the supplier only after an item actually sells is:', opts:['Consignment selling','FOB origin shipping','Forward buying','Slotting fee'], exp:'Consignment shifts unsold inventory risk back to the supplier until final sale.' },
+        { pi:'CM:015', q:'Breaking a bulk railcar shipment into smaller retail-ready case packs is which intermediary function?', opts:['Breaking bulk','Risk transfer','Price skimming','Demand elasticity'], exp:'Intermediaries convert massive factory runs into manageable quantities for local buyers.' },
+        { pi:'CM:017', q:'Using a few vetted specialty dealers that meet strict service standards exemplifies:', opts:['Selective distribution','Intensive distribution','Grey-market diversion','Captive sourcing'], exp:'Selective distribution balances market reach with controlled service quality.' }
+      ],
+      'Communications': [
+        { pi:'CO:001', q:'During a high-stakes client meeting, active listening is best shown by:', opts:['Paraphrasing key points and asking clarifying questions','Checking notifications silently','Interrupting with a canned slide','Avoiding eye contact'], exp:'Paraphrasing validates understanding and uncovers hidden constraints.' },
+        { pi:'CO:003', q:'Putting the main recommendation in the opening sentence of an executive memo follows the:', opts:['Direct / deductive approach','Indirect buffer approach','Chronological narrative','Blind-copy format'], exp:'Busy decision-makers prefer bottom-line-up-front (BLUF) direct structure for routine or urgent updates.' },
+        { pi:'CO:005', q:'When delivering unwelcome news such as a delivery delay, an effective business message typically:', opts:['Buffers briefly, explains facts clearly, and offers next steps','Blames another department immediately','Buries the delay in a footnote','Uses all-caps warnings'], exp:'The indirect approach preserves goodwill while remaining transparent about remedies.' },
+        { pi:'CO:007', q:'Which barrier occurs when technical acronyms confuse non-specialist stakeholders?', opts:['Semantic / jargon barrier','Physical distance barrier','Bandwidth bottleneck','Channel redundancy'], exp:'Unexplained jargon creates misinterpretation between experts and general audiences.' },
+        { pi:'CO:009', q:'Sending a concise post-meeting email listing owners, actions, and deadlines primarily ensures:', opts:['Accountability and alignment','Sunk-cost recovery','Psychological safety only','Lower server usage'], exp:'Written action logs prevent scope drift and missed deliverables.' },
+        { pi:'CO:011', q:'Which visual chart best compares part-to-whole percentages across 3–4 budget categories?', opts:['Horizontal bar or pie chart','Scatter plot','Box-and-whisker plot','Gantt timeline'], exp:'Simple part-to-whole visuals make allocation shares instantly readable (avoiding cluttered pie slices).' },
+        { pi:'CO:013', q:'Tailoring vocabulary, depth, and examples specifically to a board vs. frontline staff demonstrates:', opts:['Audience analysis','Groupthink','Upward distortion','Confirmation bias'], exp:'Message effectiveness depends on matching tone and detail to listeners’ needs.' },
+        { pi:'CO:015', q:'In crisis communication, waiting days for complete certainty before issuing any holding statement usually:', opts:['Erodes trust and lets rumors fill the gap','Eliminates media scrutiny','Guarantees legal immunity','Improves employee morale'], exp:'Prompt, factual holding statements preserve credibility while investigations continue.' },
+        { pi:'CO:017', q:'Crossed arms, rushed tone, and checking a watch while saying “I’m listening” create:', opts:['Mixed verbal/nonverbal cues','Active paraphrasing','Redundant backup messaging','Assertive framing'], exp:'Listeners usually trust nonverbal behavior more than contradictory spoken words.' },
+        { pi:'CO:019', q:'Using clear headings, bullet points, and bolded key numbers in a client report improves:', opts:['Scannability and retention','Contractual liability','Information hoarding','Read-time length'], exp:'Structured formatting allows executives to extract critical insights in seconds.' }
+      ],
+      'Customer Relations': [
+        { pi:'CR:001', q:'Net Promoter Score (NPS) is calculated as % Promoters (9–10) minus %:', opts:['Detractors (0–6)','Passives (7–8)','First-time buyers','Repeat subscribers'], exp:'NPS = % Promoters − % Detractors, measuring net advocacy.' },
+        { pi:'CR:003', q:'In the service-recovery paradox, resolving a customer’s complaint swiftly and generously can:', opts:['Raise loyalty above pre-error levels','Guarantee zero future churn forever','Eliminate refund costs','Replace onboarding'], exp:'Exceptional recovery builds stronger trust than a flawless but impersonal transaction.' },
+        { pi:'CR:005', q:'Which metric measures how easy it was for a customer to resolve an issue with support?', opts:['Customer Effort Score (CES)','Net Margin Ratio','Click-Through Rate','Inventory Days'], exp:'CES tracks friction across service touchpoints and strongly predicts churn.' },
+        { pi:'CR:007', q:'Resolving a shopper’s problem during the initial phone call or chat without transfers tracks:', opts:['First-Contact Resolution (FCR)','Average Handle Lag','Customer Acquisition Cost','Lead Velocity'], exp:'Higher FCR lowers support costs and boosts customer satisfaction simultaneously.' },
+        { pi:'CR:009', q:'Storing purchase history, support tickets, and preferences in one unified record uses a:', opts:['CRM system','Balance sheet','ERP warehouse bin','Gantt chart'], exp:'Customer Relationship Management (CRM) platforms centralize interactions for personalized service.' },
+        { pi:'CR:011', q:'Why does retaining existing customers usually beat acquiring brand-new ones on profit?', opts:['Acquisition costs drop and loyal buyers spend more over time','Loyal buyers never use promotions','Existing customers ignore quality','No support staff are needed'], exp:'Lower CAC, higher repeat order rates, and referrals drive compounding customer lifetime value.' },
+        { pi:'CR:013', q:'A post-checkout prompt asking “How satisfied were you with today’s delivery (1–5)?” measures:', opts:['CSAT (Customer Satisfaction)','NPS (Net Promoter Score)','CLV (Lifetime Value)','ARPU'], exp:'CSAT captures transactional satisfaction right after a specific interaction.' },
+        { pi:'CR:015', q:'When a customer vents loudly over a billing error, the strongest first response is to:', opts:['Validate frustration calmly and take ownership','Quote fine-print policy defensively','Transfer them to voicemail','Offer blame toward IT'], exp:'Empathy de-escalates emotion before shifting into fact-finding and resolution.' },
+        { pi:'CR:017', q:'The difference between what a customer expected and what they actually received defines:', opts:['The service-quality gap','Break-even variance','Elastic surplus','Channel margin'], exp:'Closing the expectation-perception gap is central to consistent customer delight.' },
+        { pi:'CR:019', q:'Grouping inactive buyers who stopped ordering within 90 days for win-back outreach addresses:', opts:['Customer churn','Brand equity dilution','Price elasticity','Reverse logistics'], exp:'Detecting early dormancy lets teams intervene before customers defect permanently.' }
+      ],
+      'Economics': [
+        { pi:'EC:001', q:'The value of the next best alternative given up when choosing one option is:', opts:['Opportunity cost','Sunk cost','Fixed overhead','Book depreciation'], exp:'Opportunity cost captures true economic trade-offs beyond explicit cash outlays.' },
+        { pi:'EC:003', q:'A market dominated by a handful of interdependent firms with steep entry barriers is an:', opts:['Oligopoly','Perfect competition','Monopsony','Barter economy'], exp:'Oligopolies feature strategic pricing and non-price rivalry among a few dominant rivals.' },
+        { pi:'EC:005', q:'When a product’s demand drops sharply after a slight price hike, demand is:', opts:['Price elastic','Price inelastic','Perfectly fixed','Inferior'], exp:'Elastic demand means |%ΔQ| > |%ΔP|, indicating high buyer price sensitivity.' },
+        { pi:'EC:007', q:'Money already spent on an outdated prototype that cannot be recovered is a:', opts:['Sunk cost','Marginal cost','Variable cost','Replacement cost'], exp:'Rational managers ignore sunk costs when evaluating forward-looking options.' },
+        { pi:'EC:009', q:'When a central bank raises its benchmark policy rate to cool inflation, borrowing costs typically:', opts:['Rise, slowing spending and investment','Fall to zero immediately','Leave mortgage rates untouched','Increase money supply directly'], exp:'Contractionary monetary policy dampens aggregate demand to bring inflation down.' },
+        { pi:'EC:011', q:'A country exporting a good in which it has a lower opportunity cost than trading partners demonstrates:', opts:['Comparative advantage','Absolute scarcity','Price discrimination','Predatory dumping'], exp:'Comparative advantage explains why specialization and trade benefit both nations.' },
+        { pi:'EC:013', q:'If consumer income rises 10% and sales of generic store-brand noodles fall, those noodles are:', opts:['Inferior goods','Luxury goods','Complementary goods','Public goods'], exp:'Inferior goods exhibit negative income elasticity of demand.' },
+        { pi:'EC:015', q:'Pollution released by a factory that harms nearby residents without being priced in is a:', opts:['Negative externality','Consumer surplus','Economies of scope','Fiscal surplus'], exp:'Externalities impose uncompensated third-party costs or benefits outside the transaction.' },
+        { pi:'EC:017', q:'As average cost per unit falls while production volume doubles, the firm captures:', opts:['Economies of scale','Diminishing marginal returns','Structural inflation','Moral hazard'], exp:'Spreading fixed costs and gaining specialization lower long-run average unit cost.' },
+        { pi:'EC:019', q:'A binding government price ceiling set below equilibrium typically causes:', opts:['Shortages and waitlists','Permanent surpluses','Zero demand','Higher producer profit'], exp:'Capping prices below market clearing increases quantity demanded while discouraging supply.' }
+      ],
+      'Emotional Intelligence': [
+        { pi:'EI:001', q:'Staying calm, measured, and constructive during a tense boardroom disagreement demonstrates:', opts:['Self-regulation','Groupthink','Avoidance','Micromanagement'], exp:'Self-regulation controls impulsive reactions under pressure.' },
+        { pi:'EI:003', q:'Recognizing how your own stress level influences team morale reflects:', opts:['Self-awareness','Social loafing','Coercive power','Confirmation bias'], exp:'Self-awareness identifies personal emotions, triggers, and blind spots accurately.' },
+        { pi:'EI:005', q:'Adjusting your coaching style after noticing a teammate seems overwhelmed shows:', opts:['Empathy','Passive aggression','Task fixation','Laissez-faire neglect'], exp:'Empathy reads others’ perspectives and emotional cues to respond supportively.' },
+        { pi:'EI:007', q:'Giving honest, specific feedback focused on behaviors rather than character traits reflects:', opts:['Constructive criticism','Defensiveness','Toxic positivity','Gaslighting'], exp:'Behavior-focused feedback invites improvement without triggering personal defensiveness.' },
+        { pi:'EI:009', q:'Asking “What outcome matters most to both of us?” during deadlock moves conflict toward:', opts:['Collaboration (win-win)','Forced domination','Total withdrawal','Unilateral concession'], exp:'Collaborative conflict resolution builds durable agreements serving shared goals.' },
+        { pi:'EI:011', q:'Continuing to iterate calmly after a failed product pilot because you view setbacks as learning exemplifies:', opts:['Resilience and growth mindset','Sunk-cost fallacy','Analysis paralysis','Fixed mindset'], exp:'Growth-oriented professionals extract insight from failure instead of giving up.' },
+        { pi:'EI:013', q:'Creating a team culture where junior staff feel safe flagging errors early builds:', opts:['Psychological safety','Bureaucratic friction','Zero accountability','Individual silos'], exp:'Psychological safety accelerates learning and catches risks before they escalate.' },
+        { pi:'EI:015', q:'Owning up promptly when you miss a deadline instead of deflecting blame demonstrates:', opts:['Personal accountability','Delegation bias','Impression management','Risk transfer'], exp:'Accountability builds credibility and speeds collective problem-solving.' },
+        { pi:'EI:017', q:'Noticing subtle shifts in meeting energy, tone, and participation relies on:', opts:['Social awareness','Financial modeling','Statistical power','Technical literacy'], exp:'Social awareness reads group dynamics before friction turns into turnover.' },
+        { pi:'EI:019', q:'Celebrating quiet behind-the-scenes contributors alongside top sellers strengthens:', opts:['Inclusive motivation and trust','Internal rivalry','Free-riding','Short-termism'], exp:'Balanced recognition sustains intrinsic motivation across interdependent roles.' }
+      ],
+      'Entrepreneurship': [
+        { pi:'EN:001', q:'The core purpose of launching a Minimum Viable Product (MVP) is to:', opts:['Validate customer demand quickly with minimal capital','Spend the entire seed round pre-launch','Lock down global patents before interviews','Eliminate user feedback'], exp:'MVPs test the riskiest product-market assumptions fast with real customers.' },
+        { pi:'EN:003', q:'Changing the target customer or revenue model after evidence contradicts your hypothesis is a:', opts:['Pivot','Hostile takeover','Dividend recap','IPO lockup'], exp:'Pivoting preserves runway by redirecting effort toward validated demand.' },
+        { pi:'EN:005', q:'Growing a venture solely from customer cash flow and founders’ savings without outside investors is:', opts:['Bootstrapping','Mezzanine debt','Series B syndication','Leveraged buyout'], exp:'Bootstrapping keeps equity ownership intact while forcing disciplined unit economics.' },
+        { pi:'EN:007', q:'Which section of a lean business plan states the unique benefit customers get versus rivals?', opts:['Value proposition','Balance sheet appendix','Privacy policy','Organizational chart'], exp:'The value proposition succinctly answers why buyers should switch to your solution.' },
+        { pi:'EN:009', q:'Funding a startup in exchange for an ownership stake rather than mandatory monthly loan interest is:', opts:['Equity financing','Commercial paper','Factoring','Equipment leasing'], exp:'Equity shares upside and risk without adding fixed debt-service obligations.' },
+        { pi:'EN:011', q:'Requiring co-founders to earn their shares gradually over four years with a one-year cliff protects via:', opts:['Equity vesting','Revenue factoring','Bond covenants','Price skimming'], exp:'Vesting prevents an early departing co-founder from keeping unearned ownership.' },
+        { pi:'EN:013', q:'Asking prospects about their past spending behavior rather than “Would you buy my app?” avoids:', opts:['Hypothetical confirmation bias','Channel conflict','Tax withholding','Capital dilution'], exp:'Past behavior predicts actual purchasing far better than polite hypothetical praise.' },
+        { pi:'EN:015', q:'A business scaling revenue faster than headcount and overhead leverages:', opts:['Operating leverage / scalable model','High variable labor intensity','Cost-plus contracting','Captive supply'], exp:'Scalable models widen profit margins as user volume expands.' },
+        { pi:'EN:017', q:'Comparing Lifetime Value (LTV) to Customer Acquisition Cost (CAC) tells founders whether:', opts:['Growth spending generates profitable unit economics','Office rent is overdue','Trademarks are renewed','Debt is tax-deductible'], exp:'Healthy startups generally target LTV:CAC ≥ 3:1 with reasonable payback periods.' },
+        { pi:'EN:019', q:'An investor offering mentorship and early seed checks from personal wealth is an:', opts:['Angel investor','Commercial bank','Pension regulator','Public auditor'], exp:'Angels bridge early risk between bootstrapping and institutional venture capital.' }
+      ],
+      'Financial Analysis': [
+        { pi:'FI:001', q:'Which statement shows assets, liabilities, and equity at one exact snapshot date?', opts:['Balance sheet','Income statement','Cash flow statement','Operating budget'], exp:'The balance sheet enforces Assets = Liabilities + Equity as of a specific date.' },
+        { pi:'FI:003', q:'Why does the Quick (Acid-Test) Ratio exclude inventory from current assets?', opts:['Inventory cannot always be liquidated fast without discounts','Inventory is a long-term fixed asset','Inventory carries zero cost','Inventory belongs in equity'], exp:'Excluding inventory tests immediate short-term solvency strictly with liquid assets.' },
+        { pi:'FI:005', q:'A project yielding positive Net Present Value (NPV) at the firm’s cost of capital:', opts:['Adds value above the required return','Has zero operating profit','Destroys shareholder wealth','Cannot be financed'], exp:'Positive NPV means discounted future cash inflows exceed the initial investment.' },
+        { pi:'FI:007', q:'Which section of the Cash Flow Statement captures issuing new shares or repaying bank loans?', opts:['Financing activities','Operating activities','Investing activities','Deferred accruals'], exp:'Financing flows track equity and debt transactions with owners and lenders.' },
+        { pi:'FI:009', q:'Selling accounts receivable at a discount for immediate working capital is known as:', opts:['Factoring','Amortization','Securitization equity','Hedging'], exp:'Factoring accelerates cash conversion when customer payment terms lag payroll.' },
+        { pi:'FI:011', q:'Allocating the cost of machinery systematically across its useful life is:', opts:['Depreciation','Compound interest','Dividend yield','Variance hedging'], exp:'Depreciation matches capital asset cost to the periods generating revenue.' },
+        { pi:'FI:013', q:'A rising Debt-to-Equity ratio combined with falling interest coverage signals higher:', opts:['Financial leverage / solvency risk','Quick-ratio liquidity','Gross margin expansion','Inventory turnover'], exp:'Heavy debt increases fixed interest obligations during revenue downturns.' },
+        { pi:'FI:015', q:'Under accrual accounting, revenue is recorded when it is:', opts:['Earned and delivered, regardless of cash timing','Deposited in checking only','Quoted in a marketing brochure','Approved for budget'], exp:'Accrual accounting matches earned revenues to incurred expenses in the proper period.' },
+        { pi:'FI:017', q:'What does Variance Analysis (Actual vs. Budget) help managers quickly identify?', opts:['Unfavorable cost overruns or sales shortfalls needing action','Trademark expiration dates','Optimal interview questions','Brand slogan recall'], exp:'Flexible budget variance isolates price vs. volume causes behind performance gaps.' },
+        { pi:'FI:019', q:'The discount rate at which a project’s Net Present Value equals exactly zero is its:', opts:['Internal Rate of Return (IRR)','Payback Period','Current Ratio','Gross Margin'], exp:'IRR expresses annualized return compared directly against the hurdle rate.' }
+      ],
+      'Human Resources Management': [
+        { pi:'HR:001', q:'Structured behavioral interviews improve hiring quality because they:', opts:['Score all candidates consistently against job-related criteria','Rely on gut impressions only','Skip reference checks','Change questions randomly per applicant'], exp:'Standardized rubrics reduce bias and increase predictive validity.' },
+        { pi:'HR:003', q:'Introducing new hires to culture, tools, systems, and expectations over their first 90 days is:', opts:['Onboarding','Offboarding','Arbitration','Outsourcing'], exp:'Strong onboarding accelerates productivity and cuts early turnover.' },
+        { pi:'HR:005', q:'Which pay structure ties part of compensation directly to verified sales or KPI targets?', opts:['Variable / incentive pay','Flat seniority stipend','Fixed statutory deduction','Deferred pension only'], exp:'Performance-linked incentives align employee effort with measurable outcomes.' },
+        { pi:'HR:007', q:'A 360-degree performance appraisal gathers structured feedback from:', opts:['Managers, peers, direct reports, and sometimes clients','Only the company lawyer','External competitors','Anonymous job boards'], exp:'Multi-rater feedback reveals blind spots invisible to a single supervisor.' },
+        { pi:'HR:009', q:'Documenting the exact duties, skills, education, and reporting line for a role produces a:', opts:['Job description & specification','Severance release','Succession buyout','Payroll ledger'], exp:'Clear role specs guide fair hiring, pay banding, and performance reviews.' },
+        { pi:'HR:011', q:'Conducting a confidential exit interview primarily uncovers:', opts:['Root causes behind preventable turnover','Exact tax rates next year','Competitor patent claims','Unit shipping weights'], exp:'Departing staff often share candid insights on management, pay, or burnout.' },
+        { pi:'HR:013', q:'Preparing internal high-potential staff to step into critical leadership roles is:', opts:['Succession planning','Downsizing','Outsourcing','Gig contracting'], exp:'Succession pipelines lower disruption risk when executives retire or exit.' },
+        { pi:'HR:015', q:'Grouping identical roles across departments into standardized pay ranges enforces:', opts:['Internal pay equity','Price skimming','Adverse selection','Forced ranking'], exp:'Transparent pay bands prevent unfair compensation gaps across equivalent work.' },
+        { pi:'HR:017', q:'Tracking whether employees apply newly taught skills on the job 60 days post-workshop measures:', opts:['Training transfer / behavioral impact','Course attendance only','Cafeteria spend','Overtime accrual'], exp:'Skill transfer evaluates real operational ROI beyond smile-sheet surveys.' },
+        { pi:'HR:019', q:'Providing health coverage, paid leave, and professional development stipends builds:', opts:['Total rewards value proposition','Variable COGS','Statutory penalty exposure','Short-term debt'], exp:'Non-wage benefits strongly influence recruitment competitiveness and retention.' }
+      ],
+      'Information Management': [
+        { pi:'NF:001', q:'Which control most effectively blocks account takeovers caused by reused leaked passwords?', opts:['Multi-factor authentication (MFA)','Shared team sticky notes','Annual logo updates','Public Wi-Fi access'], exp:'MFA requires a separate verification factor beyond knowledge of a password.' },
+        { pi:'NF:003', q:'Encrypting customer records both “in transit” and “at rest” protects data against:', opts:['Unauthorized interception and stolen storage drives','Seasonal demand drops','Warehouse fires only','Vendor price hikes'], exp:'End-to-end encryption keeps data unreadable without authorized decryption keys.' },
+        { pi:'NF:005', q:'Granting staff access strictly to the minimum files needed for their specific role follows:', opts:['Principle of least privilege','Open-access governance','Single point of failure','Data duplication'], exp:'Least privilege limits blast radius from compromised accounts or insider misuse.' },
+        { pi:'NF:007', q:'Recovering operations cleanly after ransomware hits relies most heavily on:', opts:['Immutable, offline tested backups','Paying ransoms blindly','Turning off firewalls','Disabling version history'], exp:'Isolated backups let firms restore clean systems without funding attackers.' },
+        { pi:'NF:009', q:'Eliminating duplicate spellings, missing fields, and outdated emails before analytics modeling is:', opts:['Data cleansing / hygiene','Cold phishing','Load balancing','Packet sniffing'], exp:'Garbage-in, garbage-out: clean data prevents flawed dashboard decisions.' },
+        { pi:'NF:011', q:'What does a Service-Level Agreement (SLA) for 99.9% cloud uptime specify?', opts:['Maximum permitted downtime and remedies if missed','Marketing spend limits','Office lease renewal rules','Board voting rights'], exp:'SLAs contractually quantify reliability targets and accountability credits.' },
+        { pi:'NF:013', q:'Combining structured sales records and web clickstreams into a unified analytics repository builds a:', opts:['Data warehouse / lakehouse','Single spreadsheet tab','Local printer queue','Firewall rule'], exp:'Central repositories allow cross-functional querying and historical trend analysis.' },
+        { pi:'NF:015', q:'An email impersonating the CEO asking finance for an urgent secret wire transfer exemplifies:', opts:['Business Email Compromise (BEC) / spear phishing','DDoS flooding','SQL injection','Hardware failure'], exp:'Targeted social engineering tricks staff into bypassing payment controls.' },
+        { pi:'NF:017', q:'Tracking RPO (Recovery Point Objective) tells IT leadership:', opts:['Maximum tolerable data loss measured in time','Total annual ad budget','Average hiring duration','Daily office headcount'], exp:'RPO dictates how frequently snapshots must be backed up.' },
+        { pi:'NF:019', q:'Replacing raw cardholder numbers with random meaningless tokens during checkout uses:', opts:['Tokenization','Keylogging','Unencrypted caching','Shadow IT'], exp:'Tokenization lowers breach exposure because stolen tokens cannot be spent directly.' }
+      ],
+      'Market Planning': [
+        { pi:'MP:001', q:'Grouping consumers by lifestyle, attitudes, values, and hobbies uses:', opts:['Psychographic segmentation','Demographic segmentation','Geographic segmentation','Firmographic segmentation'], exp:'Psychographics capture psychological drivers beyond age or ZIP/postal code.' },
+        { pi:'MP:003', q:'In a SWOT matrix, a newly announced rival tariff raising import costs is classified as an:', opts:['External Threat','Internal Weakness','Internal Strength','External Opportunity'], exp:'Macroeconomic and competitive pressures outside firm control are threats.' },
+        { pi:'MP:005', q:'Measuring a subset of the Total Addressable Market (TAM) that matches your actual region and focus identifies:', opts:['Serviceable Available Market (SAM)','Sunk demand','Residual share','Gross margin'], exp:'SAM filters realistic target scope from theoretical total global spending.' },
+        { pi:'MP:007', q:'Running a campaign with two distinct audience headlines to see which converts better is:', opts:['A/B split testing','Focus-group bias','Price skimming','Vertical integration'], exp:'Controlled split tests isolate causal lift from one variable change.' },
+        { pi:'MP:009', q:'Targeting only one narrowly defined segment with deep specialization describes:', opts:['Concentrated (niche) marketing','Undifferentiated mass marketing','Defensive liquidation','Wholesale dumping'], exp:'Niche focus lets smaller brands dominate specialized buyer needs.' },
+        { pi:'MP:011', q:'Mapping how buyers perceive your brand on “Price vs. Quality” compared to rivals creates a:', opts:['Perceptual positioning map','Cash flow ledger','PERT diagram','Inventory bin card'], exp:'Positioning maps uncover crowded zones and open white-space opportunities.' },
+        { pi:'MP:013', q:'An objective stating “Grow recurring revenue 15% by Q4” instead of “Sell more” is:', opts:['SMART (Specific, Measurable, Time-bound)','Ambiguous visioning','Unfalsifiable hype','Tactical jargon'], exp:'SMART objectives make performance auditable against deadlines.' },
+        { pi:'MP:015', q:'Observing shoppers’ real habits in-store without prompting them is which research method?', opts:['Ethnographic / observational research','Secondary literature review','Closed-ended phone poll','Mail rebate audit'], exp:'Direct observation avoids self-reporting distortion in surveys.' },
+        { pi:'MP:017', q:'Using government census tables and published industry reports exemplifies:', opts:['Secondary data','Primary qualitative data','Focus-group transcripts','Mystery shopping'], exp:'Secondary data is fast and inexpensive because it was collected earlier for another purpose.' },
+        { pi:'MP:019', q:'Estimating market potential by reviewing customer churn, expansion, and acquisition sources builds a:', opts:['Bottom-up revenue forecast','Sunk-cost write-off','Balance sheet footnote','Liquidity buffer'], exp:'Bottom-up forecasts ground goals in realistic operational conversion rates.' }
+      ],
+      'Operations': [
+        { pi:'OP:001', q:'Just-in-Time (JIT) inventory systems primarily aim to:', opts:['Cut holding costs by timing deliveries right as needed','Double warehouse buffer floors','Slow supplier lead times','Avoid quality checks'], exp:'JIT shrinks storage waste via tightly synchronized replenishment.' },
+        { pi:'OP:003', q:'The slowest step in a production or service workflow that caps total system output is the:', opts:['Bottleneck','Buffer stock','Safety margin','Slack activity'], exp:'Improving non-bottleneck steps wastes money until the constraint itself is relieved.' },
+        { pi:'OP:005', q:'Calculating the optimal order size that balances ordering costs against holding costs uses:', opts:['Economic Order Quantity (EOQ)','Net Promoter Score','Price Elasticity','CAPM'], exp:'EOQ minimizes total annual inventory cost mathematically.' },
+        { pi:'OP:007', q:'Identifying and eliminating the 7 classic wastes (waiting, rework, motion, excess inventory) drives:', opts:['Lean operations','Price skimming','Vertical monopolies','Aggressive leverage'], exp:'Lean systems streamline processes so every step adds customer value.' },
+        { pi:'OP:009', q:'Grouping fast-moving high-value SKUs (A items) separately from low-value C items applies:', opts:['ABC inventory classification','FIFO depreciation','Two-factor theory','Zero-based ads'], exp:'ABC analysis focuses tightest cycle counts on inventory driving the bulk of revenue.' },
+        { pi:'OP:011', q:'Maintaining two qualified vendors for critical parts reduces exposure to:', opts:['Single-source supply disruption','Gross margin reporting','Customer returns','Seasonal ads'], exp:'Dual sourcing protects continuity when one supplier fails or spikes prices.' },
+        { pi:'OP:013', q:'Tracking the total elapsed days from placing a vendor PO to receiving usable stock measures:', opts:['Lead time','Takt ratio','Payback period','Return on equity'], exp:'Lead time governs reorder points and safety-stock requirements.' },
+        { pi:'OP:015', q:'Preventing defects upfront via checklists and poka-yoke error-proofing embodies:', opts:['Total Quality Management (TQM)','Post-sale discounting','Reactive crisis PR','Batch dumping'], exp:'Building quality into processes costs far less than catching failures after shipping.' },
+        { pi:'OP:017', q:'Comparing a warehouse’s picking speed against top industry peers defines:', opts:['Operational benchmarking','Price collusion','Risk avoidance','Job rotation'], exp:'Benchmarking sets objective external targets for continuous improvement.' },
+        { pi:'OP:019', q:'In project scheduling, the longest chain of dependent tasks determining earliest finish date is the:', opts:['Critical path','Float margin','Overhead pool','Safety buffer'], exp:'Any delay along the critical path pushes out the entire launch date.' }
+      ],
+      'Pricing': [
+        { pi:'PI:001', q:'Launching a breakthrough product high to capture early-adopter margins before cutting prices is:', opts:['Price skimming','Penetration pricing','Loss-leader pricing','Captive pricing'], exp:'Skimming harvests high willingness-to-pay early while recouping R&D.' },
+        { pi:'PI:003', q:'Entering a crowded market with a rock-bottom intro price to grab share quickly is:', opts:['Penetration pricing','Prestige pricing','Psychological odd-even','Skimming'], exp:'Penetration pricing discourages rival entry by building volume fast.' },
+        { pi:'PI:005', q:'Pricing a printer cheaply while charging high margins on proprietary ink cartridges uses:', opts:['Captive-product pricing','Cost-plus markdown','Dynamic auctioning','Trade discounting'], exp:'Core hardware anchors buyers to recurring high-margin consumables.' },
+        { pi:'PI:007', q:'Setting prices at $49.99 instead of $50.00 leverages:', opts:['Psychological odd-even pricing','Predatory dumping','Transfer pricing','FOB basing'], exp:'Left-digit bias makes prices feel noticeably lower than rounded thresholds.' },
+        { pi:'PI:009', q:'Adjusting hotel rates or rideshare fares automatically as live demand fluctuates is:', opts:['Dynamic / surge pricing','Bait-and-switch','Fixed-cost parity','Consignment'], exp:'Dynamic pricing maximizes yield by aligning price with real-time scarcity.' },
+        { pi:'PI:011', q:'Offering a base tier, pro tier, and enterprise tier to capture different buyer budgets uses:', opts:['Price discrimination / tiered pricing','Predatory pricing','Zero-margin parity','Unit dumping'], exp:'Versioned tiers segment willingness-to-pay without leaving margin on the table.' },
+        { pi:'PI:013', q:'Advertising a staple item below cost purely to draw foot traffic into the store is:', opts:['Loss-leader pricing','Prestige pricing','Skimming','Anchor markup'], exp:'Loss leaders boost basket totals when shoppers buy profitable items alongside them.' },
+        { pi:'PI:015', q:'Setting price based on perceived customer value saved rather than factory cost uses:', opts:['Value-based pricing','Cost-plus pricing','Markup parity','Absorption pricing'], exp:'Value-based pricing captures surplus created for the buyer rather than capping margins at cost.' },
+        { pi:'PI:017', q:'Combining a jacket, hat, and scarf for one price below the sum of individual items exemplifies:', opts:['Price bundling','FOB origin','Keystone markup','Skimming'], exp:'Bundling raises average order value and moves slower complementary SKUs.' },
+        { pi:'PI:019', q:'Giving wholesale buyers a 2% discount for paying invoices within 10 days (2/10, net 30) offers a:', opts:['Cash / early-payment discount','Seasonal markdown','Loss-leader rebate','Slotting fee'], exp:'Prompt-pay discounts accelerate cash flow and cut receivables risk.' }
+      ],
+      'Product/Service Management': [
+        { pi:'PM:001', q:'During which Product Life Cycle stage do sales typically peak while price rivalry intensifies?', opts:['Maturity','Introduction','Growth','Concept screening'], exp:'Maturity brings saturation, pushing brands toward differentiation and efficiency.' },
+        { pi:'PM:003', q:'Adding new budget and luxury versions within an existing line increases product-line:', opts:['Depth','Width','Obsolescence','Liability'], exp:'Line depth counts variations inside one category; width counts distinct lines.' },
+        { pi:'PM:005', q:'When a brand’s newly launched cheaper model steals sales from its own flagship model, that is:', opts:['Cannibalization','Market skimming','Line widening','Brand licensing'], exp:'Net lift matters: new launches must expand total profit, not merely shift existing buyers.' },
+        { pi:'PM:007', q:'Using an established brand name to launch into an unrelated new product category exemplifies:', opts:['Brand extension','Reverse logistics','Line pruning','Loss-leading'], exp:'Extensions leverage existing brand equity to lower launch trial barriers.' },
+        { pi:'PM:009', q:'Discontinuing chronically unprofitable SKUs to free working capital and focus marketing is:', opts:['Product-line pruning / harvesting','Intensive rollout','Co-branding','Price bundling'], exp:'Pruning removes operational complexity dragging overall margins.' },
+        { pi:'PM:011', q:'Co-designing packaging with recycling instructions and compostable materials prioritizes:', opts:['Sustainable lifecycle design','Planned obsolescence','Drip pricing','Loss-leader stock'], exp:'Eco-design satisfies buyer preferences and tightening packaging regulations.' },
+        { pi:'PM:013', q:'Releasing an intentionally short-lived gadget solely to speed replacement purchases illustrates:', opts:['Planned obsolescence','Total quality management','Service recovery','Minimum viable testing'], exp:'Planned obsolescence risks backlash and reputational erosion.' },
+        { pi:'PM:015', q:'Mapping every step from discovering an app through signup, first win, and renewal creates a:', opts:['Customer journey map','Balance sheet','PERT chart','Slotting plan'], exp:'Journey mapping flags friction causing drop-offs across product touchpoints.' },
+        { pi:'PM:017', q:'Partnering two recognizable brands on one limited-edition collaborative item leverages:', opts:['Co-branding','Disintermediation','Predatory pricing','Factoring'], exp:'Co-branding pools complementary audiences and boosts perceived uniqueness.' },
+        { pi:'PM:019', q:'Offering a 2-year no-hassle replacement guarantee reduces perceived buyer:', opts:['Performance risk','Marginal tax','Inventory turnover','Supply lead time'], exp:'Strong warranties lower hesitation for unfamiliar or high-ticket purchases.' }
+      ],
+      'Promotion': [
+        { pi:'PR:001', q:'Earned, unpaid editorial coverage secured through press releases and community events is:', opts:['Public relations','Personal selling','Sales promotion','Paid search'], exp:'PR builds third-party credibility without buying ad placements.' },
+        { pi:'PR:003', q:'Limited-time flash coupons, BOGO offers, and sweepstakes designed to spike short-term sales are:', opts:['Sales promotions','Institutional ads','Press releases','Brand positioning'], exp:'Sales promotions trigger immediate action rather than slow long-term branding.' },
+        { pi:'PR:005', q:'Keeping visual style, tone, and core promise identical across TV, social, email, and retail creates:', opts:['Integrated Marketing Communications (IMC)','Channel conflict','Drip pricing','Bait-and-switch'], exp:'IMC eliminates contradictory messages across fragmented media channels.' },
+        { pi:'PR:007', q:'Paying to place a brand’s ad only when a shopper actively clicks it online uses:', opts:['Pay-Per-Click (PPC)','Cost-Per-Mille (CPM)','Institutional PR','Co-op sponsorship'], exp:'PPC aligns digital media cost directly to user engagement.' },
+        { pi:'PR:009', q:'Measuring the percentage of unique target viewers exposed to a campaign at least once tracks:', opts:['Reach','Frequency','Bounce rate','Impressions-per-click'], exp:'Reach counts unduplicated individuals; frequency counts average exposures per person.' },
+        { pi:'PR:011', q:'Generating heavy consumer demand via ads so shoppers ask retailers to carry a brand uses a:', opts:['Pull strategy','Push strategy','Factoring tactic','Markdown loop'], exp:'Pull strategies compel intermediaries to stock items because end users request them.' },
+        { pi:'PR:013', q:'Running an advertisement purely to strengthen public goodwill toward a company’s green mission is:', opts:['Institutional advertising','Product-launch ad','Flash-sale promo','Point-of-purchase display'], exp:'Institutional ads promote the organization’s image rather than one immediate SKU.' },
+        { pi:'PR:015', q:'Showing a user who visited a product page tailored ads afterward across social feeds is:', opts:['Retargeting / remarketing','Cold calling','Undifferentiated mass mail','Print syndication'], exp:'Retargeting recaptures warm high-intent prospects who abandoned checkout.' },
+        { pi:'PR:017', q:'Partnering with niche creators who have 15,000 deeply engaged followers leverages:', opts:['Micro-influencer marketing','Mass broadcast media','Trade allowance','Out-of-home billboards'], exp:'Micro-influencers often yield stronger trust and engagement efficiency per dollar.' },
+        { pi:'PR:019', q:'Encouraging satisfied shoppers to share photos and reviews organically taps into:', opts:['User-Generated Content (UGC)','Paid advertorials','Trade publicity','Cold direct mail'], exp:'UGC provides authentic social proof at minimal production expense.' }
+      ],
+      'Risk Management': [
+        { pi:'RM:001', q:'Buying commercial property or cyber-liability insurance is an example of:', opts:['Risk transfer','Risk avoidance','Risk retention','Risk neglect'], exp:'Insurance shifts financial loss exposure to a third-party carrier for a premium.' },
+        { pi:'RM:003', q:'Choosing not to enter a politically unstable market altogether represents:', opts:['Risk avoidance','Risk transfer','Self-insurance','Risk acceptance'], exp:'Avoidance removes exposure entirely by walking away from the risky activity.' },
+        { pi:'RM:005', q:'Setting aside an internal reserve fund to cover minor predictable shoplifting losses is:', opts:['Risk retention / self-insurance','Risk transfer','Risk elimination','Speculative hedging'], exp:'Low-severity, frequent losses are often cheaper to absorb than to insure.' },
+        { pi:'RM:007', q:'Adding sprinklers, fire doors, and staff safety drills lowers loss odds via:', opts:['Risk reduction / mitigation','Risk avoidance','Risk transfer','Pure speculation'], exp:'Preventive controls reduce probability and/or severity of adverse events.' },
+        { pi:'RM:009', q:'Distinguishing risks with only downside loss (fire) from risks holding gain/loss odds separates:', opts:['Pure risk vs. speculative risk','Systematic vs. unsystematic','Liquid vs. fixed','Elastic vs. inelastic'], exp:'Commercial insurers generally cover pure risks, not speculative business gambles.' },
+        { pi:'RM:011', q:'Holding stocks across 10 unrelated industries rather than one single firm mitigates:', opts:['Unsystematic (company-specific) risk','Systematic market crash risk','Inflation risk','Tax-bracket risk'], exp:'Diversification trims firm-specific shocks while systematic risk remains.' },
+        { pi:'RM:013', q:'Pre-documenting emergency backups, alternate sites, and phone trees creates a:', opts:['Business continuity plan','Sales commission matrix','Branding deck','Loss-leader tactic'], exp:'Continuity plans keep core operations running during outages or disasters.' },
+        { pi:'RM:015', q:'A borrower’s tendency to take riskier actions after purchasing full insurance reflects:', opts:['Moral hazard','Adverse selection','Opportunity cost','Sunk cost'], exp:'Insulated parties may exercise less caution unless deductibles align incentives.' },
+        { pi:'RM:017', q:'Placing a high deductible on a policy primarily keeps premiums affordable by:', opts:['Having the firm retain small routine claims','Eliminating catastrophic coverage','Raising claim frequency','Transferring zero risk'], exp:'Higher deductibles shift minor losses to the policyholder while covering severe events.' },
+        { pi:'RM:019', q:'Monitoring cash exposure across multiple foreign currencies using forward contracts applies:', opts:['Financial hedging','Price skimming','Job enrichment','Channel conflict'], exp:'Hedging offsets adverse FX swings to stabilize projected cash flows.' }
+      ],
+      'Selling': [
+        { pi:'SE:001', q:'What is the strongest first step when a prospect says “Your price feels too high”?', opts:['Acknowledge calmly and ask clarifying questions','Drop the price 35% right away','Challenge the buyer’s math','End the call immediately'], exp:'Probing uncovers whether the concern is budget, missing value, or competitor comparison.' },
+        { pi:'SE:003', q:'Translating “20-hour battery” into “finishes two full client workdays without hunting outlets” connects:', opts:['Features to benefits','Sunk costs to fixed costs','Quota to commission','Cold leads to churn'], exp:'Buyers purchase outcomes (benefits), not technical specs alone.' },
+        { pi:'SE:005', q:'Asking open-ended questions like “What breaks down when orders spike?” during discovery assesses:', opts:['Customer needs and pain points','Closing objections','Invoice timing','Post-sale referrals'], exp:'Consultative selling diagnoses root needs before pitching solutions.' },
+        { pi:'SE:007', q:'Suggesting a higher-capacity software tier because the buyer expects rapid headcount growth is:', opts:['Upselling','Cross-selling','Cold prospecting','Discounting'], exp:'Upselling moves customers to a more capable or premium version of the same solution.' },
+        { pi:'SE:009', q:'Recommending matching waterproof spray right after a customer chooses suede boots is:', opts:['Cross-selling','Upselling','Loss-leading','Bait-and-switch'], exp:'Cross-selling pairs complementary items that boost utility and basket value.' },
+        { pi:'SE:011', q:'Asking “Would you prefer Tuesday delivery or Friday installation?” uses which close?', opts:['Choice / alternative close','Scarcity bluff','Hard-sell ultimatum','Silent walkout'], exp:'Offering two acceptable options makes deciding effortless once value is established.' },
+        { pi:'SE:013', q:'Evaluating prospects on Budget, Authority, Need, and Timeline (BANT) occurs during:', opts:['Lead qualification','Follow-up service','Cold dialing only','Contract archiving'], exp:'Qualifying focuses rep hours on buyers realistically able and ready to commit.' },
+        { pi:'SE:015', q:'Checking in 14 days post-sale to confirm onboarding went smoothly drives:', opts:['Trust, retention, and referrals','Instant discounting','Prospecting bias','Price elasticity'], exp:'Consistent follow-up converts single transactions into long-term relationships.' },
+        { pi:'SE:017', q:'Confirming minor agreements throughout a pitch (“Does this reporting view fit your team?”) uses:', opts:['Trial closes','Push allowances','Price anchoring','Cold qualification'], exp:'Trial closes gauge readiness and surface unspoken concerns before the final ask.' },
+        { pi:'SE:019', q:'Matching a buyer’s speaking energy lightly and listening actively early in a call builds:', opts:['Rapport','Artificial scarcity','Channel conflict','Moral hazard'], exp:'Genuine rapport lowers skepticism and encourages candid sharing.' }
+      ],
+      'Strategic Management': [
+        { pi:'SM:001', q:'Evaluating firm success across People, Planet, and Profit defines the:', opts:['Triple Bottom Line','Balanced Quota','Payback Matrix','Quick Ratio'], exp:'Triple Bottom Line integrates social, environmental, and financial accountability.' },
+        { pi:'SM:003', q:'Winning market share by achieving the lowest industry operating cost pursues Porter’s:', opts:['Cost leadership strategy','Niche differentiation','Harvesting liquidation','Unrelated conglomerate'], exp:'Cost leaders earn solid margins even when charging aggressive market prices.' },
+        { pi:'SM:005', q:'A Balanced Scorecard prevents short-sighted decisions by tracking Finance alongside Customers, Processes, and:', opts:['Learning & Growth','Competitor rumors','Office square footage','Historical tax refunds'], exp:'Balanced scorecards combine lagging financial outcomes with leading capability metrics.' },
+        { pi:'SM:007', q:'Measuring buyer rivalry, supplier power, buyer power, substitutes, and new entrants uses:', opts:['Porter’s Five Forces','Maslow’s Hierarchy','ABC Classification','Rule of 72'], exp:'Five Forces assesses structural industry attractiveness and profit pressure.' },
+        { pi:'SM:009', q:'Selling a brand’s existing product lineup into an entirely new country follows Ansoff’s:', opts:['Market development','Market penetration','Product development','Retrenchment'], exp:'Existing products entering new geographic or demographic markets = market development.' },
+        { pi:'SM:011', q:'A firm launching unrelated new offerings for brand-new audiences undertakes:', opts:['Diversification','Market penetration','Forward integration','Line pruning'], exp:'Diversification carries the highest execution risk in the Ansoff Matrix.' },
+        { pi:'SM:013', q:'A clear one-sentence picture of what an organization aspires to become in 10 years is its:', opts:['Vision statement','Tactical SOP','Income statement','Variance memo'], exp:'Vision looks outward at long-term aspiration; mission clarifies present purpose.' },
+        { pi:'SM:015', q:'Buying a raw-material supplier to secure input costs and control quality exemplifies:', opts:['Backward vertical integration','Horizontal merger','Conglomerate spin-off','Outsourcing'], exp:'Backward integration captures upstream steps in the firm’s own supply chain.' },
+        { pi:'SM:017', q:'An advantage competitors struggle to copy due to unique culture, data, and patents is a:', opts:['Sustainable competitive advantage','Temporary price cut','Loss-leader spike','Sunk cost'], exp:'Durability distinguishes strategic moats from short-lived promos.' },
+        { pi:'SM:019', q:'Tracking Political, Economic, Social, Technological, Legal, and Environmental forces runs a:', opts:['PESTLE analysis','EOQ calculation','BANT screen','JIT audit'], exp:'PESTLE scans broad external macro trends affecting long-term strategy.' }
+      ]
+    };
+
+    function pickUniqueOptions(correct, candidates, seed) {
+      const seen = new Set([String(correct)]);
+      const list = [String(correct)];
+      for (const c of candidates) {
+        const s = String(c);
+        if (!seen.has(s) && list.length < 4) { seen.add(s); list.push(s); }
+      }
+      // Guarantee 4 distinct options even if numeric edge cases collide
+      const fallbacks = [`${correct} (est.)`, `Insufficient data`, `None of the above`, `Not determinable`];
+      for (const f of fallbacks) {
+        if (!seen.has(f) && list.length < 4) { seen.add(f); list.push(f); }
+      }
+      const rot = list.map((_, i) => list[(i + seed) % list.length]);
+      return { options: rot, correctIndex: rot.indexOf(String(correct)) };
+    }
+
+    function buildAreaQuant(area, m, seed, prof) {
+      const fmt = (n) => Number(n).toLocaleString('en-US');
+      const k = Math.floor(m / 2); // 0..19 per branch (20 even + 20 odd = 40 unique)
+      const isEven = m % 2 === 0;
+      const offset = seed % 5;
+
+      switch (area) {
+        case 'Business Law':
+          if (isEven) {
+            const cVal = (80 + k * 5 + offset) * 1000;
+            const rep = cVal + (12 + k * 2) * 1000;
+            const saved = (2 + (k % 5)) * 1000;
+            const ans = rep - cVal - saved;
+            return { pi:'BL:002', q:`A vendor breaches a $${fmt(cVal)} supply contract with ${prof.biz}. Replacement costs $${fmt(rep)}, and ${prof.biz} avoids $${fmt(saved)} in setup fees. What are expectation damages?`, ans:`$${fmt(ans)}`, wrong:[`$${fmt(rep - cVal)}`,`$${fmt(rep - saved)}`,`$${fmt(cVal)}`], exp:`Expectation Damages = Replacement ($${fmt(rep)}) − Contract ($${fmt(cVal)}) − Avoided Costs ($${fmt(saved)}) = $${fmt(ans)}.` };
+          }
+          { const wk = 650 + k * 50 + (seed % 3) * 10, n = 2 + (k % 8), ans = wk * n;
+            return { pi:'BL:009', q:`An employee at ${prof.biz} earning $${fmt(wk)}/week is entitled to ${n} weeks of statutory termination pay in lieu of notice. Total payout?`, ans:`$${fmt(ans)}`, wrong:[`$${fmt(wk * (n + 1))}`,`$${fmt(wk * Math.max(1, n - 1))}`,`$${fmt(ans + 500)}`], exp:`Statutory Notice Pay = $${fmt(wk)} × ${n} weeks = $${fmt(ans)}.` }; }
+
+        case 'Channel Management':
+          if (isEven) {
+            const ord = 300 + k * 40 + offset * 5, short = 10 + k * 2 + (seed % 4), ship = ord - short, rate = ((ship / ord) * 100).toFixed(1);
+            return { pi:'CM:006', q:`${prof.biz} receives partner orders for ${fmt(ord)} ${prof.unit}s and ships ${fmt(ship)} on time in full. What is the order fill rate?`, ans:`${rate}%`, wrong:[`${((short / ord) * 100).toFixed(1)}%`,`${Math.min(100, Number(rate) + 4.2).toFixed(1)}%`,`${Math.max(50, Number(rate) - 5.5).toFixed(1)}%`], exp:`Fill Rate = (${fmt(ship)} ÷ ${fmt(ord)}) × 100 = ${rate}%.` };
+          }
+          { const cogs = (220 + k * 25 + (seed % 4) * 5) * 1000, inv = (40 + (k % 7) * 5) * 1000, t = (cogs / inv).toFixed(2);
+            return { pi:'CM:010', q:`Annual COGS through ${prof.channel} is $${fmt(cogs)} with average inventory of $${fmt(inv)}. Inventory turnover ratio?`, ans:`${t}x`, wrong:[`${(inv / cogs).toFixed(2)}x`,`${(Number(t) + 1.4).toFixed(2)}x`,`${Math.max(0.5, Number(t) - 1.1).toFixed(2)}x`], exp:`Inventory Turnover = $${fmt(cogs)} ÷ $${fmt(inv)} = ${t}x.` }; }
+
+        case 'Communications':
+          if (isEven) {
+            const opens = 1000 + k * 150 + offset * 20, pct = 8 + (k % 12), clicks = Math.round(opens * pct / 100), ctor = ((clicks / opens) * 100).toFixed(1);
+            return { pi:'CO:006', q:`An update email from the ${prof.role} gets ${fmt(opens)} opens and ${fmt(clicks)} link clicks. What is the click-to-open rate (CTOR)?`, ans:`${ctor}%`, wrong:[`${(Number(ctor) / 2).toFixed(1)}%`,`${(Number(ctor) + 6.4).toFixed(1)}%`,`${Math.max(1, Number(ctor) - 3.5).toFixed(1)}%`], exp:`CTOR = (${fmt(clicks)} ÷ ${fmt(opens)}) × 100 = ${ctor}%.` };
+          }
+          { const ppl = 4 + (k % 8), rate = 40 + k * 4 + (seed % 4), hrs = 1 + (k % 4) * 0.5, cost = Math.round(ppl * rate * hrs);
+            return { pi:'CO:010', q:`${ppl} staff earning an average of $${rate}/hr meet for ${hrs} hour(s) at ${prof.biz}. What is the direct labor cost of that meeting?`, ans:`$${fmt(cost)}`, wrong:[`$${fmt(ppl * rate)}`,`$${fmt(cost + rate)}`,`$${fmt(Math.round(cost * 0.5))}`], exp:`Meeting Cost = ${ppl} × $${rate} × ${hrs} hr = $${fmt(cost)}.` }; }
+
+        case 'Customer Relations':
+          if (isEven) {
+            const p = 44 + k, d = 8 + (k % 14) + (seed % 3), pass = 100 - p - d, nps = p - d;
+            return { pi:'CR:002', q:`A survey of ${prof.cust} returns ${p}% Promoters, ${pass}% Passives, and ${d}% Detractors. What is the Net Promoter Score (NPS)?`, ans:`+${nps}`, wrong:[`+${p - pass}`,`+${100 - d}`,`+${Math.max(1, nps - 14)}`,`+${p + d}`], exp:`NPS = % Promoters (${p}%) − % Detractors (${d}%) = +${nps}. Passives are excluded.` };
+          }
+          { const st = 700 + k * 60 + offset * 10, nw = 100 + (k % 9) * 15, lost = 30 + (k % 8) * 10, end = st + nw - lost, ret = (((end - nw) / st) * 100).toFixed(1);
+            return { pi:'CR:008', q:`${prof.biz} starts the quarter with ${fmt(st)} ${prof.cust}, adds ${fmt(nw)} new, and ends with ${fmt(end)}. Retention rate?`, ans:`${ret}%`, wrong:[`${((end / st) * 100).toFixed(1)}%`,`${((lost / st) * 100).toFixed(1)}%`,`${Math.max(40, Number(ret) - 6.2).toFixed(1)}%`], exp:`Retention Rate = ((${fmt(end)} − ${fmt(nw)}) ÷ ${fmt(st)}) × 100 = ${ret}%.` }; }
+
+        case 'Economics':
+          if (isEven) {
+            const dp = 5 + k, dq = dp + 3 + (k % 9) + (seed % 3), ed = (dq / dp).toFixed(2);
+            return { pi:'EC:006', q:`When ${prof.biz} raises the price of its ${prof.unit} by ${dp}%, quantity demanded drops ${dq}%. Absolute price elasticity |Ed|?`, ans:`${ed}`, wrong:[`${(dp / dq).toFixed(2)}`,`${(Number(ed) + 0.65).toFixed(2)}`,`${Math.max(0.1, Number(ed) - 0.45).toFixed(2)}`], exp:`|Ed| = |%ΔQ (${dq}%)| ÷ |%ΔP (${dp}%)| = ${ed} (elastic since > 1).` };
+          }
+          { const mpc = [0.5, 0.6, 0.75, 0.8][k % 4], mult = 1 / (1 - mpc), sp = 10 + k * 5 + (seed % 4), imp = (sp * mult).toFixed(1);
+            return { pi:'EC:012', q:`With a marginal propensity to consume (MPC) of ${mpc}, a $${sp}M fiscal boost raises total GDP by how much via the multiplier?`, ans:`$${imp}M`, wrong:[`$${sp.toFixed(1)}M`,`$${(sp * mpc).toFixed(1)}M`,`$${(sp * (mult + 1)).toFixed(1)}M`], exp:`Multiplier = 1 ÷ (1 − ${mpc}) = ${mult.toFixed(2)}. Impact = $${sp}M × ${mult.toFixed(2)} = $${imp}M.` }; }
+
+        case 'Emotional Intelligence':
+          if (isEven) {
+            const b = 42 + k, inc = 6 + (k % 12) + (seed % 3), a = b + inc, rel = ((inc / b) * 100).toFixed(1);
+            return { pi:'EI:004', q:`After leadership empathy workshops, team engagement scores at ${prof.biz} rise from ${b} to ${a}. Relative % increase?`, ans:`${rel}%`, wrong:[`${inc.toFixed(1)}%`,`${((inc / a) * 100).toFixed(1)}%`,`${(Number(rel) + 5.5).toFixed(1)}%`], exp:`% Increase = (${a} − ${b}) ÷ ${b} × 100 = ${rel}%.` };
+          }
+          { const saved = 1 + (k % 6), repl = 3000 + k * 400 + (seed % 3) * 100, prog = 2000 + (k % 4) * 500, net = saved * repl - prog;
+            return { pi:'EI:010', q:`A $${fmt(prog)} coaching program prevents ${saved} regrettable exit(s) at $${fmt(repl)} replacement cost each. Net savings?`, ans:`$${fmt(net)}`, wrong:[`$${fmt(saved * repl)}`,`$${fmt(net + Math.round(prog * 0.5))}`,`$${fmt(Math.max(500, net - repl))}`], exp:`Net Savings = (${saved} × $${fmt(repl)}) − $${fmt(prog)} = $${fmt(net)}.` }; }
+
+        case 'Entrepreneurship':
+          if (isEven) {
+            const cash = (200 + k * 25 + (seed % 4) * 5) * 1000, rev = (18 + (k % 10) * 4) * 1000, burn = 22000 + (k % 9) * 4000, expn = rev + burn, rw = (cash / burn).toFixed(1);
+            return { pi:'EN:008', q:`${prof.biz} holds $${fmt(cash)} cash, spends $${fmt(expn)}/mo, and earns $${fmt(rev)}/mo. What is cash runway?`, ans:`${rw} months`, wrong:[`${(cash / expn).toFixed(1)} months`,`${(Number(rw) + 3.2).toFixed(1)} months`,`${Math.max(1, Number(rw) - 2.5).toFixed(1)} months`], exp:`Net Burn = $${fmt(expn)} − $${fmt(rev)} = $${fmt(burn)}/mo. Runway = ${rw} months.` };
+          }
+          { const pre = (1500 + k * 250 + (seed % 3) * 50) * 1000, inv = (400 + (k % 7) * 100) * 1000, eq = ((inv / (pre + inv)) * 100).toFixed(1);
+            return { pi:'EN:012', q:`An angel invests $${fmt(inv)} at a $${fmt(pre)} pre-money valuation in ${prof.biz}. What ownership % does the investor receive?`, ans:`${eq}%`, wrong:[`${((inv / pre) * 100).toFixed(1)}%`,`${(Number(eq) + 6.5).toFixed(1)}%`,`${Math.max(1, Number(eq) - 4.2).toFixed(1)}%`], exp:`Post-Money = $${fmt(pre + inv)}. Stake = $${fmt(inv)} ÷ $${fmt(pre + inv)} = ${eq}%.` }; }
+
+        case 'Financial Analysis':
+          if (isEven) {
+            const rev = (120 + k * 15 + (seed % 4) * 5) * 1000, cogsPct = 35 + (k % 28), cogs = Math.round(rev * cogsPct / 100), gm = (((rev - cogs) / rev) * 100).toFixed(1);
+            return { pi:'FI:012', q:`${prof.biz} posts $${fmt(rev)} revenue and $${fmt(cogs)} COGS on its ${prof.sku}. Gross profit margin?`, ans:`${gm}%`, wrong:[`${cogsPct.toFixed(1)}%`,`${(Number(gm) + 8.5).toFixed(1)}%`,`${Math.max(5, Number(gm) - 9.2).toFixed(1)}%`], exp:`Gross Margin = ($${fmt(rev)} − $${fmt(cogs)}) ÷ $${fmt(rev)} = ${gm}%.` };
+          }
+          { const car = (150 + k * 12 + (seed % 4) * 5) * 1000, inv = (45 + (k % 8) * 10) * 1000, cl = (100 + (k % 9) * 12) * 1000, qr = (car / cl).toFixed(2);
+            return { pi:'FI:004', q:`Current assets total $${fmt(car + inv)} (including $${fmt(inv)} inventory) and current liabilities are $${fmt(cl)}. Quick ratio?`, ans:`${qr}x`, wrong:[`${((car + inv) / cl).toFixed(2)}x`,`${(cl / car).toFixed(2)}x`,`${(Number(qr) + 0.65).toFixed(2)}x`], exp:`Quick Ratio = ($${fmt(car + inv)} − $${fmt(inv)}) ÷ $${fmt(cl)} = ${qr}x.` }; }
+
+        case 'Human Resources Management':
+          if (isEven) {
+            const avg = 60 + k * 10 + (seed % 4) * 2, sep = 8 + (k % 15), tr = ((sep / avg) * 100).toFixed(1);
+            return { pi:'HR:006', q:`With an average headcount of ${avg} and ${sep} annual departures at ${prof.biz}, what is annual employee turnover?`, ans:`${tr}%`, wrong:[`${(Number(tr) + 6.5).toFixed(1)}%`,`${Math.max(1, Number(tr) - 4.8).toFixed(1)}%`,`${((sep / (avg + sep)) * 100).toFixed(1)}%`], exp:`Turnover Rate = (${sep} ÷ ${avg}) × 100 = ${tr}%.` };
+          }
+          { const ext = (14 + k * 2 + (seed % 3)) * 1000, intl = (7 + (k % 8)) * 1000, hires = 4 + (k % 7), cph = Math.round((ext + intl) / hires);
+            return { pi:'HR:010', q:`${prof.biz} spends $${fmt(ext)} on recruiting ads/agencies and $${fmt(intl)} internal HR time to make ${hires} hires. Cost per hire?`, ans:`$${fmt(cph)}`, wrong:[`$${fmt(Math.round(ext / hires))}`,`$${fmt(cph + 850)}`,`$${fmt(Math.round(intl / hires))}`], exp:`Cost per Hire = ($${fmt(ext)} + $${fmt(intl)}) ÷ ${hires} = $${fmt(cph)}.` }; }
+
+        case 'Information Management':
+          if (isEven) {
+            const hrs = 1 + (k % 8), rph = (12 + k * 2 + (seed % 3)) * 100, loss = hrs * rph;
+            return { pi:'NF:012', q:`An outage takes ${prof.channel} offline for ${hrs} hour(s) at $${fmt(rph)}/hour in lost revenue. Total direct downtime loss?`, ans:`$${fmt(loss)}`, wrong:[`$${fmt(rph * (hrs + 1))}`,`$${fmt(Math.round(loss * 0.6))}`,`$${fmt(loss + 1200)}`], exp:`Downtime Loss = ${hrs} hr(s) × $${fmt(rph)}/hr = $${fmt(loss)}.` };
+          }
+          { const sent = 350 + k * 45 + (seed % 4) * 10, cl = 14 + (k % 18) * 2, rate = ((cl / sent) * 100).toFixed(1);
+            return { pi:'NF:016', q:`In a security drill at ${prof.biz}, ${sent} test phishing emails are sent and ${cl} staff click the link. Click rate?`, ans:`${rate}%`, wrong:[`${(Number(rate) * 2).toFixed(1)}%`,`${((cl / (sent + cl)) * 100 + 2.4).toFixed(1)}%`,`${Math.max(0.5, Number(rate) - 1.8).toFixed(1)}%`], exp:`Phishing Click Rate = (${cl} ÷ ${sent}) × 100 = ${rate}%.` }; }
+
+        case 'Market Planning':
+          if (isEven) {
+            const sp = (5 + k + (seed % 3)) * 1000, gn = sp + (4 + (k % 11)) * 1000, roi = Math.round(((gn - sp) / sp) * 100);
+            return { pi:'MP:008', q:`A $${fmt(sp)} campaign targeting ${prof.cust} delivers $${fmt(gn)} in incremental gross profit. Campaign ROI?`, ans:`${roi}%`, wrong:[`${Math.round(gn / sp * 100)}%`,`${roi + 35}%`,`${Math.max(5, roi - 30)}%`], exp:`ROI = ($${fmt(gn)} − $${fmt(sp)}) ÷ $${fmt(sp)} × 100 = ${roi}%.` };
+          }
+          { const fs = (8 + k * 2 + (seed % 3)) * 100000, tm = (120 + (k % 12) * 10) * 100000, sh = ((fs / tm) * 100).toFixed(1);
+            return { pi:'MP:010', q:`${prof.biz} generates $${fmt(fs)} inside a $${fmt(tm)} total addressable market. Market share?`, ans:`${sh}%`, wrong:[`${(Number(sh) + 5.5).toFixed(1)}%`,`${(Number(sh) * 2).toFixed(1)}%`,`${Math.max(1, Number(sh) - 4.2).toFixed(1)}%`], exp:`Market Share = $${fmt(fs)} ÷ $${fmt(tm)} × 100 = ${sh}%.` }; }
+
+        case 'Operations':
+          if (isEven) {
+            const act = 520 + k * 25 + offset * 4, cap = act + 140 + (k % 9) * 20, u = ((act / cap) * 100).toFixed(1);
+            return { pi:'OP:004', q:`A hub produces ${fmt(act)} ${prof.unit}s against a max design capacity of ${fmt(cap)}. Capacity utilization?`, ans:`${u}%`, wrong:[`${(((cap - act) / cap) * 100).toFixed(1)}%`,`${Math.min(99.9, Number(u) + 7.5).toFixed(1)}%`,`${Math.max(20, Number(u) - 8.4).toFixed(1)}%`], exp:`Utilization = (${fmt(act)} ÷ ${fmt(cap)}) × 100 = ${u}%.` };
+          }
+          { const tot = 1800 + k * 200 + (seed % 4) * 50, def = 16 + (k % 18) * 3, fpy = (((tot - def) / tot) * 100).toFixed(2);
+            return { pi:'OP:016', q:`Out of ${fmt(tot)} ${prof.unit}s processed, ${def} require rework. What is the first-pass yield?`, ans:`${fpy}%`, wrong:[`${((def / tot) * 100).toFixed(2)}%`,`${Math.max(70, Number(fpy) - 4.1).toFixed(2)}%`,`${Math.min(99.99, Number(fpy) + 1.5).toFixed(2)}%`], exp:`First-Pass Yield = ((${fmt(tot)} − ${def}) ÷ ${fmt(tot)}) × 100 = ${fpy}%.` }; }
+
+        case 'Pricing':
+          if (isEven) {
+            const fc = (10 + k * 2 + (seed % 3)) * 1000, p = 48 + (k % 12) * 4, vc = 18 + (k % 7) * 2, be = Math.ceil(fc / (p - vc));
+            return { pi:'PI:008', q:`For ${prof.unit}s sold at $${p} with $${vc} variable cost and $${fmt(fc)} fixed costs, what is the break-even volume?`, ans:`${fmt(be)} units`, wrong:[`${fmt(Math.round(fc / p))} units`,`${fmt(be + 145)} units`,`${fmt(Math.max(20, Math.round(be * 0.65)))} units`], exp:`Break-Even = $${fmt(fc)} ÷ ($${p} − $${vc}) = ${fmt(be)} units.` };
+          }
+          { const uc = 22 + k * 3 + (seed % 3), mk = 25 + (k % 8) * 5, pr = (uc * (1 + mk / 100)).toFixed(2);
+            return { pi:'PI:010', q:`A ${prof.unit} costs $${uc.toFixed(2)} to produce and carries a ${mk}% markup on cost. What is the selling price?`, ans:`$${pr}`, wrong:[`$${(uc / (1 - mk / 100)).toFixed(2)}`,`$${(uc + mk).toFixed(2)}`,`$${(Number(pr) + 7.5).toFixed(2)}`], exp:`Price = $${uc.toFixed(2)} × (1 + ${mk / 100}) = $${pr}.` }; }
+
+        case 'Product/Service Management':
+          if (isEven) {
+            const base = 400 + k * 50 + (seed % 4) * 10, add = 80 + (k % 14) * 12, att = ((add / base) * 100).toFixed(1);
+            return { pi:'PM:006', q:`${fmt(add)} of ${fmt(base)} buyers purchasing the ${prof.sku} also add the extended care plan. Attach rate?`, ans:`${att}%`, wrong:[`${(Number(att) + 8.4).toFixed(1)}%`,`${Math.max(2, Number(att) - 6.1).toFixed(1)}%`,`${(Number(att) / 2).toFixed(1)}%`], exp:`Attach Rate = (${fmt(add)} ÷ ${fmt(base)}) × 100 = ${att}%.` };
+          }
+          { const sold = 1000 + k * 120 + offset * 20, cl = 20 + (k % 16) * 3, wr = ((cl / sold) * 100).toFixed(2);
+            return { pi:'PM:020', q:`Of ${fmt(sold)} ${prof.unit}s shipped this year, ${cl} generate warranty claims. Warranty claim rate?`, ans:`${wr}%`, wrong:[`${(Number(wr) * 2).toFixed(2)}%`,`${Math.max(0.2, Number(wr) - 1.4).toFixed(2)}%`,`${(Number(wr) + 3.1).toFixed(2)}%`], exp:`Claim Rate = (${cl} ÷ ${fmt(sold)}) × 100 = ${wr}%.` }; }
+
+        case 'Promotion':
+          if (isEven) {
+            const cost = (12 + k * 2 + (seed % 3)) * 100, imps = (50 + (k % 16) * 5) * 1000, cpm = ((cost / imps) * 1000).toFixed(2);
+            return { pi:'PR:008', q:`An ad flight promoting ${prof.sku} costs $${fmt(cost)} for ${fmt(imps)} impressions. What is CPM?`, ans:`$${cpm}`, wrong:[`$${((cost / imps) * 100).toFixed(2)}`,`$${(Number(cpm) * 2).toFixed(2)}`,`$${(Number(cpm) + 6.25).toFixed(2)}`], exp:`CPM = ($${fmt(cost)} ÷ ${fmt(imps)}) × 1,000 = $${cpm}.` };
+          }
+          { const sp = (2 + k + (seed % 3)) * 1000, rev = sp * (3 + (k % 4)) + 1500, roas = (rev / sp).toFixed(2);
+            return { pi:'PR:012', q:`A paid social campaign spends $${fmt(sp)} and generates $${fmt(rev)} in attributed revenue. What is ROAS?`, ans:`${roas}x`, wrong:[`${((rev - sp) / sp).toFixed(2)}x`,`${(Number(roas) + 1.5).toFixed(2)}x`,`${(sp / rev).toFixed(2)}x`], exp:`ROAS = Revenue ($${fmt(rev)}) ÷ Ad Spend ($${fmt(sp)}) = ${roas}x.` }; }
+
+        case 'Risk Management':
+          if (isEven) {
+            const prob = 4 + k, imp = (75 + (k % 14) * 10 + (seed % 3) * 5) * 1000, eal = Math.round((prob / 100) * imp);
+            return { pi:'RM:004', q:`A supply disruption at ${prof.biz} carries a ${prob}% annual chance and an $${fmt(imp)} estimated loss. Expected annual loss?`, ans:`$${fmt(eal)}`, wrong:[`$${fmt(imp)}`,`$${fmt(Math.round(eal * 2))}`,`$${fmt(Math.round(eal * 0.5))}`], exp:`Expected Loss = ${prob}% × $${fmt(imp)} = $${fmt(eal)}.` };
+          }
+          { const loss = (25 + k * 4 + (seed % 3)) * 1000, ded = (2 + (k % 6)) * 1000, pay = loss - ded;
+            return { pi:'RM:018', q:`${prof.biz} files a covered $${fmt(loss)} claim on a policy with a $${fmt(ded)} deductible (limit $150,000). Net insurer payout?`, ans:`$${fmt(pay)}`, wrong:[`$${fmt(loss)}`,`$${fmt(Math.max(0, loss - ded * 2))}`,`$${fmt(ded)}`], exp:`Payout = Covered Loss ($${fmt(loss)}) − Deductible ($${fmt(ded)}) = $${fmt(pay)}.` }; }
+
+        case 'Selling':
+          if (isEven) {
+            const d1 = (35 + k * 5 + (seed % 3)) * 1000, d2 = (28 + (k % 10) * 5) * 1000, wp = Math.round(d1 * 0.25 + d2 * 0.6);
+            return { pi:'SE:014', q:`A rep holds a $${fmt(d1)} deal (25% close odds) and a $${fmt(d2)} deal (60% close odds). Weighted pipeline value?`, ans:`$${fmt(wp)}`, wrong:[`$${fmt(d1 + d2)}`,`$${fmt(Math.round((d1 + d2) * 0.5))}`,`$${fmt(wp + 8500)}`], exp:`Weighted Pipeline = ($${fmt(d1)} × 0.25) + ($${fmt(d2)} × 0.60) = $${fmt(wp)}.` };
+          }
+          { const sales = (80 + k * 6 + (seed % 3)) * 1000, quota = 70000, comm = Math.round(quota * 0.04 + (sales - quota) * 0.08);
+            return { pi:'SE:016', q:`A rep earns 4% up to $70,000 quota and 8% above it. Closing $${fmt(sales)} for ${prof.biz} earns how much commission?`, ans:`$${fmt(comm)}`, wrong:[`$${fmt(Math.round(sales * 0.04))}`,`$${fmt(Math.round(sales * 0.08))}`,`$${fmt(comm - 1200)}`], exp:`Commission = ($70,000 × 4%) + ($${fmt(sales - quota)} × 8%) = $${fmt(comm)}.` }; }
+
+        case 'Strategic Management':
+          if (isEven) {
+            const s1 = 62 + k, s2 = 60 + (k % 18) + (seed % 3), s3 = 70 + (k % 16), tot = (s1 * 0.4 + s2 * 0.3 + s3 * 0.3).toFixed(1);
+            return { pi:'SM:006', q:`Balanced Scorecard weights: Finance 40% (${s1}), Customers 30% (${s2}), Operations 30% (${s3}). Weighted total score?`, ans:`${tot}`, wrong:[`${((s1 + s2 + s3) / 3).toFixed(1)}`,`${(Number(tot) + 4.8).toFixed(1)}`,`${Math.max(40, Number(tot) - 5.2).toFixed(1)}`], exp:`Total = (${s1}×0.4) + (${s2}×0.3) + (${s3}×0.3) = ${tot}.` };
+          }
+          { const v0 = 90 + k * 10 + (seed % 3) * 2, g = 8 + (k % 16), v2 = Math.round(v0 * Math.pow(1 + g / 100, 2)), cagr = ((Math.sqrt(v2 / v0) - 1) * 100).toFixed(1);
+            return { pi:'SM:010', q:`Revenue for ${prof.biz} grew from $${v0}K to $${v2}K over 2 years. What is the compound annual growth rate (CAGR)?`, ans:`${cagr}%`, wrong:[`${(((v2 - v0) / v0) * 100 / 2).toFixed(1)}%`,`${(((v2 - v0) / v0) * 100).toFixed(1)}%`,`${Math.max(1, Number(cagr) - 4.5).toFixed(1)}%`], exp:`CAGR = √($${v2}K ÷ $${v0}K) − 1 ≈ ${cagr}%.` }; }
+      }
+    }
 
     function buildQuestionBank() {
       const bank = [];
       for (const org of ['DECA', 'FBLC']) {
-        for (const cluster of CLUSTERS[org]) {
+        CLUSTERS[org].forEach((cluster, cIdx) => {
+          const prof = CLUSTER_PROFILES[`${org}|${cluster}`];
           const seen = new Set();
-          const list = [];
-          const tag = `${org}-${cluster.slice(0,4).replace(/\s/g,'')}`;
 
-          CONCEPT_SEEDS.forEach((c, i) => {
-            const prompt = `[${org} · ${cluster}] ${c.q}`;
-            if (!seen.has(prompt)) {
+          INSTRUCTIONAL_AREAS.forEach((area, aIdx) => {
+            const concepts = AREA_CONCEPTS[area] || [];
+            // 10 unique concept questions per instructional area with cluster-native context
+            concepts.forEach((c, qIdx) => {
+              const lead = (qIdx % 3 === 0)
+                ? `In ${prof.biz}, ${c.q.charAt(0).toLowerCase() + c.q.slice(1)}`
+                : (qIdx % 3 === 1)
+                ? `As ${prof.role} overseeing ${prof.sku} (${prof.metric}), consider this: ${c.q}`
+                : `When advising ${prof.cust} via ${prof.channel}: ${c.q}`;
+              const prompt = seen.has(lead) ? `${lead} (Case ${qIdx + 1})` : lead;
               seen.add(prompt);
-              const sh = (i + cluster.length) % 4;
+              const sh = (cIdx + aIdx + qIdx) % 4;
               const rot = c.opts.map((_, k) => c.opts[(k + sh) % 4]);
-              list.push({ id:`${tag}-c-${i}`, org, cluster, instructionalArea:c.area, piCode:c.pi, prompt, options:rot, correctIndex:rot.indexOf(c.opts[c.a]), explanation:c.exp });
+              bank.push({
+                id: `${prof.tag}-${aIdx}-c${qIdx}`,
+                org, cluster, instructionalArea: area, piCode: c.pi,
+                prompt, options: rot, correctIndex: rot.indexOf(c.opts[0]),
+                explanation: c.exp
+              });
+            });
+
+            // 40 distinct quantitative/analytical questions per instructional area (50 total/area)
+            for (let m = 0; m < 40; m++) {
+              const seed = cIdx * 37 + aIdx * 13 + m * 7 + (org === 'DECA' ? 3 : 19);
+              const qObj = buildAreaQuant(area, m, seed, prof);
+              const prompt = seen.has(qObj.q) ? `${qObj.q} (Set ${m + 1})` : qObj.q;
+              seen.add(prompt);
+              const { options, correctIndex } = pickUniqueOptions(qObj.ans, qObj.wrong, seed + m);
+              bank.push({
+                id: `${prof.tag}-${aIdx}-m${m}`,
+                org, cluster, instructionalArea: area, piCode: qObj.pi,
+                prompt, options, correctIndex, explanation: qObj.exp
+              });
             }
           });
-
-          for (let q = 1; q <= 55; q++) {
-            const seed = q * 41 + cluster.length * 17 + (org === 'DECA' ? 7 : 23);
-            const t = q % 6;
-            let area, pi, prompt, ans, wrong, exp;
-            if (t === 0) {
-              area='Financial Analysis'; pi='FI:012';
-              const rev=(100+(seed%45)*5)*1000, cogsPct=38+(seed%28), cogs=Math.round(rev*cogsPct/100), gm=Math.round(((rev-cogs)/rev)*100);
-              prompt=`[${org} · ${cluster}] Net sales are $${rev.toLocaleString()} and COGS is $${cogs.toLocaleString()}. What is the gross margin?`;
-              ans=`${gm}%`; wrong=[`${gm+9}%`,`${Math.max(5,gm-10)}%`,`${cogsPct}%`];
-              exp=`Gross Margin = ($${rev.toLocaleString()} − $${cogs.toLocaleString()}) ÷ $${rev.toLocaleString()} = ${gm}%.`;
-            } else if (t === 1) {
-              area='Pricing'; pi='PI:008';
-              const fc=(5+(seed%10))*1000, p=32+(seed%18)*2, vc=10+(seed%9)*2, be=Math.ceil(fc/Math.max(5,p-vc));
-              prompt=`[${org} · ${cluster}] Price $${p}, variable cost $${vc}/unit, fixed costs $${fc.toLocaleString()}. Break-even point?`;
-              ans=`${be.toLocaleString()} units`; wrong=[`${(be+110).toLocaleString()} units`,`${Math.max(10,Math.round(be*0.6)).toLocaleString()} units`,`${Math.round(fc/p).toLocaleString()} units`];
-              exp=`Break-Even = Fixed Costs ÷ (Price − VC) = ${be.toLocaleString()} units.`;
-            } else if (t === 2) {
-              area='Financial Analysis'; pi='FI:014';
-              const ca=(160+(seed%25)*15)*1000, cl=(85+(seed%12)*10)*1000, r=(ca/cl).toFixed(2);
-              prompt=`[${org} · ${cluster}] Current assets are $${ca.toLocaleString()} and current liabilities are $${cl.toLocaleString()}. Current ratio?`;
-              ans=`${r}x`; wrong=[`${(cl/ca).toFixed(2)}x`,`${(ca/cl+0.7).toFixed(2)}x`,`${Math.max(0.2,ca/cl-0.55).toFixed(2)}x`];
-              exp=`Current Ratio = $${ca.toLocaleString()} ÷ $${cl.toLocaleString()} = ${r}x.`;
-            } else if (t === 3) {
-              area='Market Planning'; pi='MP:009';
-              const spend=(4+(seed%12))*1000, mult=2+(seed%5), rev=spend*mult, roi=Math.round(((rev-spend)/spend)*100);
-              prompt=`[${org} · ${cluster}] A $${spend.toLocaleString()} campaign earns $${rev.toLocaleString()} incremental profit. What is ROI?`;
-              ans=`${roi}%`; wrong=[`${roi+50}%`,`${Math.round(spend/rev*100)}%`,`${Math.max(10,roi-40)}%`];
-              exp=`ROI = (Gain − Cost) ÷ Cost = ${roi}%.`;
-            } else if (t === 4) {
-              area='Promotion'; pi='PR:009';
-              const cost=(10+(seed%16))*100, imps=(35+(seed%30))*1000, cpm=((cost/imps)*1000).toFixed(2);
-              prompt=`[${org} · ${cluster}] An ad buy costs $${cost.toLocaleString()} for ${imps.toLocaleString()} impressions. What is CPM?`;
-              ans=`$${cpm}`; wrong=[`$${((cost/imps)*100).toFixed(2)}`,`$${(Number(cpm)*2).toFixed(2)}`,`$${(Number(cpm)+6.5).toFixed(2)}`];
-              exp=`CPM = (Cost ÷ Impressions) × 1,000 = $${cpm}.`;
-            } else {
-              area='Financial Analysis'; pi='FI:018';
-              const rate=4+(seed%9), yrs=(72/rate).toFixed(1);
-              prompt=`[${org} · ${cluster}] By the Rule of 72, how many years for an investment at ${rate}% to double?`;
-              ans=`${yrs} years`; wrong=[`${(72/(rate+2)).toFixed(1)} years`,`${(rate*2).toFixed(1)} years`,`${(100/rate).toFixed(1)} years`];
-              exp=`Rule of 72: 72 ÷ ${rate}% = ${yrs} years.`;
-            }
-            if (!seen.has(prompt)) {
-              seen.add(prompt);
-              const opts = [ans, ...wrong];
-              const rot = opts.map((_, i) => opts[(i + q) % 4]);
-              list.push({ id:`${tag}-q-${q}`, org, cluster, instructionalArea:area, piCode:pi, prompt, options:rot, correctIndex:rot.indexOf(ans), explanation:exp });
-            }
-          }
-
-          let sc = 0;
-          while (list.length < 125 && sc < 180) {
-            const ctx = CONTEXTS[sc % CONTEXTS.length];
-            const c = CONCEPT_SEEDS[sc % CONCEPT_SEEDS.length];
-            const prompt = `Scenario (${org} · ${cluster}): Leading ${ctx}, ${c.q.charAt(0).toLowerCase()+c.q.slice(1)}`;
-            if (!seen.has(prompt)) {
-              seen.add(prompt);
-              const rot = c.opts.map((_, k) => c.opts[(k + sc + 1) % 4]);
-              list.push({ id:`${tag}-s-${sc}`, org, cluster, instructionalArea:c.area, piCode:c.pi, prompt, options:rot, correctIndex:rot.indexOf(c.opts[c.a]), explanation:c.exp });
-            }
-            sc++;
-          }
-          bank.push(...list);
-        }
+        });
       }
       return bank;
     }
@@ -815,9 +1149,9 @@
         },
         endless: {
           eyebrow: '02 · ENDLESS PRACTICE & MOCK EXAMS',
-          title: '1,500+ Unique MCQs, Zero Caps',
-          desc: 'Every single cluster across DECA and FBLC contains 125 unique, deduplicated scenario & quantitative questions. Drill endlessly with keyboard shortcuts (A–D, Enter) or take official 25, 50, or 100-question timed mock exams.',
-          pills: ['125 Qs / Cluster', 'Instant Rationales', 'Missed Filter', 'Bookmarking']
+          title: '10,800 Unique MCQs, Zero Caps',
+          desc: 'Every single cluster across DECA and FBLC contains 900 unique, deduplicated scenario & quantitative questions (50 per instructional area). Drill endlessly with keyboard shortcuts (A–D, Enter) or take balanced 25, 50, or 100-question timed mock exams.',
+          pills: ['900 Qs / Cluster', '50 / Area', 'Missed Filter', 'Bookmarking']
         },
         calendar: {
           eyebrow: '03 · USER-DEPENDENT STUDY PLAN',
@@ -864,7 +1198,7 @@
                 Walk into the Judge's Room <span class="bg-[#FCE98A] px-2.5 rounded-xl inline-block -rotate-1">Already Winning.</span>
               </h1>
               <p class="text-[16px] text-zinc-600 leading-relaxed mt-5 max-w-xl">
-                Built for DECA &amp; FBLC finalists. Generate authentic AI cases for every official event, pitch live to an online voice judge, drill 1,500+ endless MCQs, and follow a personalized competition calendar.
+                Built for DECA &amp; FBLC finalists. Generate authentic AI cases for every official event, pitch live to an online voice judge, drill 10,800 endless MCQs, and follow a personalized competition calendar.
               </p>
 
               <div class="flex flex-wrap gap-2 mt-6">
@@ -1154,7 +1488,7 @@
                 <p class="text-[12px] text-zinc-500 mt-1">Generate a case for any official event &amp; pitch live.</p>
               </button>
               <button type="button" data-action="nav" data-nav="practice" class="cr-card p-4 text-left hover:border-[#111827] transition">
-                <span class="eyebrow">125+ QS / CLUSTER</span>
+                <span class="eyebrow">900 QS / CLUSTER</span>
                 <div class="font-heading font-bold text-[16px] mt-1">Endless Practice</div>
                 <p class="text-[12px] text-zinc-500 mt-1">Drill nonstop with zero 10-question caps.</p>
               </button>
@@ -1458,6 +1792,7 @@
         `;
       }
 
+      const clusterAll = ALL_QUESTIONS.filter(x => x.org === org && x.cluster === ui.practiceCluster);
       const q = ui.endless.currentQ || pool[0];
       const sel = ui.endless.selected;
       const bm = !!state.bookmarked[q.id];
@@ -1468,8 +1803,11 @@
             <div class="flex items-center gap-2">
               <button type="button" data-action="practice-back" class="px-3 py-1.5 rounded-lg border border-[#E5E2DA] bg-white text-[12.5px] font-semibold hover:bg-[#F4F2EC]">← All Clusters</button>
               <select id="practiceAreaSelect" class="px-2.5 py-1.5 rounded-lg border border-[#E5E2DA] bg-white text-[12px] font-semibold">
-                <option value="ALL" ${ui.practiceArea==='ALL'?'selected':''}>All Instructional Areas</option>
-                ${INSTRUCTIONAL_AREAS.map(a => `<option value="${esc(a)}" ${ui.practiceArea===a?'selected':''}>${esc(a)}</option>`).join('')}
+                <option value="ALL" ${ui.practiceArea==='ALL'?'selected':''}>All Instructional Areas (${clusterAll.length})</option>
+                ${INSTRUCTIONAL_AREAS.map(a => {
+                  const cnt = clusterAll.filter(x => x.instructionalArea === a).length;
+                  return `<option value="${esc(a)}" ${ui.practiceArea===a?'selected':''}>${esc(a)} (${cnt})</option>`;
+                }).join('')}
               </select>
             </div>
             <div class="flex gap-1 bg-white p-1 rounded-xl border border-[#E5E2DA]">
@@ -1896,7 +2234,7 @@
           </div>
 
           <div class="cr-card p-5">
-            <span class="eyebrow">${org} CLUSTER MASTERY (125 QS EACH)</span>
+            <span class="eyebrow">${org} CLUSTER MASTERY (900 QS EACH)</span>
             <h2 class="font-heading font-bold text-[18px] mb-4">Cluster Breakdown</h2>
             <div class="space-y-3.5">
               ${clusterStats.map(s => `
@@ -1991,7 +2329,12 @@
     }
 
     function refillEndlessQueue() {
-      ui.endless.queue = getPracticePool().slice().sort(() => Math.random() - 0.5);
+      const prevId = ui.endless.currentQ?.id;
+      const fresh = getPracticePool().slice().sort(() => Math.random() - 0.5);
+      if (fresh.length > 1 && fresh[fresh.length - 1].id === prevId) {
+        [fresh[0], fresh[fresh.length - 1]] = [fresh[fresh.length - 1], fresh[0]];
+      }
+      ui.endless.queue = fresh;
     }
 
     function startEndless(cluster, area = 'ALL') {
@@ -2904,7 +3247,22 @@
       if (act === 'toggle-exam-timed') { ui.examTimed = !ui.examTimed; render(); return; }
       if (act === 'start-exam') {
         const org = currentUser.preferredOrg, cluster = target.dataset.cluster, count = Number(target.dataset.count);
-        const qs = ALL_QUESTIONS.filter(q => q.org === org && q.cluster === cluster).slice().sort(() => Math.random() - 0.5).slice(0, count);
+        const clusterPool = ALL_QUESTIONS.filter(q => q.org === org && q.cluster === cluster);
+        const byArea = {};
+        INSTRUCTIONAL_AREAS.forEach(a => {
+          byArea[a] = clusterPool.filter(q => q.instructionalArea === a).slice().sort(() => Math.random() - 0.5);
+        });
+        const areasOrder = INSTRUCTIONAL_AREAS.slice().sort(() => Math.random() - 0.5);
+        const picked = [];
+        let round = 0;
+        while (picked.length < count && picked.length < clusterPool.length) {
+          for (const a of areasOrder) {
+            if (picked.length >= count) break;
+            if (round < byArea[a].length) picked.push(byArea[a][round]);
+          }
+          round++;
+        }
+        const qs = picked.sort(() => Math.random() - 0.5);
         if (ui.activeExam?.timerId) clearInterval(ui.activeExam.timerId);
         const mins = count === 100 ? (org==='DECA'?60:50) : count === 50 ? 35 : 20;
         ui.activeExam = { org, cluster, title:`${cluster} (${count}Q)`, qs, ans:{}, flagged:{}, idx:0, left:mins*60, timed:ui.examTimed, paused:false, submitted:false, timerId:null };
